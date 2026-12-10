@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { api } from './_generated/api';
 import { setup, seedLandlord, ALICE, ADMIN, REVIEW_INPUT } from './testHelpers.test-utils';
+import { siteConfig } from '../siteConfig';
 
 describe('landlords', () => {
   it('rejects create while logged out', async () => {
@@ -12,7 +13,7 @@ describe('landlords', () => {
   it('creates a pending landlord in the configured city', async () => {
     const t = setup();
     const id = await t.withIdentity(ALICE).mutation(api.landlords.create, { name: 'New LLC', addresses: ['2 Main St'] });
-    expect(await t.query(api.landlords.get, { id })).toMatchObject({ name: 'New LLC', city: 'Your City', status: 'pending', is_deleted: false, addresses: ['2 Main St'] });
+    expect(await t.query(api.landlords.get, { id })).toMatchObject({ name: 'New LLC', city: siteConfig.location.city, status: 'pending', is_deleted: false, addresses: ['2 Main St'] });
   });
 
   it('creates the optional first review with server-side fields', async () => {

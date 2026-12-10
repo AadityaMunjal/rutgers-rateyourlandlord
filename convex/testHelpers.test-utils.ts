@@ -1,9 +1,10 @@
 import { convexTest } from 'convex-test';
 import schema from './schema';
 import { modules } from './test.setup';
+import { siteConfig } from '../siteConfig';
 
 export const ADMIN = { subject: 'user_admin', email: 'admin@example.com', emailVerified: true };
-export const ALICE = { subject: 'user_alice', email: 'alice@example.edu', emailVerified: true };
+export const ALICE = { subject: 'user_alice', email: `alice@${siteConfig.students.emailDomains[0]}`, emailVerified: true };
 export const BOB = { subject: 'user_bob', email: 'bob@gmail.com', emailVerified: true };
 
 export function setup() {
@@ -17,7 +18,7 @@ export async function seedLandlord(t: T, overrides: Record<string, unknown> = {}
   return t.run(ctx =>
     ctx.db.insert('landlords', {
       name: 'Seed Landlord',
-      city: 'Your City',
+      city: siteConfig.location.city,
       addresses: ['1 Main St'],
       status: 'approved',
       is_deleted: false,

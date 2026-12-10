@@ -6,7 +6,7 @@ const html = '<html><head><meta charset="UTF-8" /></head><body></body></html>';
 
 describe('siteConfigPlugin.transformHtml', () => {
   it('sets the title from site name and campus', () => {
-    expect(transformHtml(html, siteConfig)).toContain('<title>Rate Your Landlord – Your University</title>');
+    expect(transformHtml(html, siteConfig)).toContain(`<title>${siteConfig.site.name} – ${siteConfig.site.campusName}</title>`);
   });
 
   it('adds the meta description', () => {
@@ -15,13 +15,14 @@ describe('siteConfigPlugin.transformHtml', () => {
 
   it('injects theme colors as CSS variables', () => {
     const out = transformHtml(html, siteConfig);
-    expect(out).toContain('--primary-300:#9470FF');
-    expect(out).toContain('--highlight-500:#528200');
+    expect(out).toContain(`--primary-300:${siteConfig.theme.primary[2]}`);
+    expect(out).toContain(`--highlight-500:${siteConfig.theme.highlight[4]}`);
   });
 
   it('escapes HTML in config text', () => {
     const c = structuredClone(siteConfig);
     c.site.name = 'A <b> & "B"';
-    expect(transformHtml(html, c)).toContain('<title>A &lt;b&gt; &amp; &quot;B&quot; – Your University</title>');
+    c.site.campusName = 'U';
+    expect(transformHtml(html, c)).toContain('<title>A &lt;b&gt; &amp; &quot;B&quot; – U</title>');
   });
 });
