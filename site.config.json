@@ -1,74 +1,132 @@
 {
   "site": {
     "name": "Rate Your Landlord",
-    "campusName": "Your University",
+    "campusName": "Rutgers–New Brunswick",
     "tagline": "How would your landlord act if everyone was watching?",
-    "description": "Read and write reviews of local landlords, written by tenants for tenants."
+    "description": "Read and write reviews of New Brunswick landlords, written by Rutgers students and local tenants."
   },
   "location": {
-    "city": "Your City",
-    "state": "ST",
+    "city": "New Brunswick",
+    "state": "NJ",
     "country": "US",
-    "addressPlaceholder": "e.g., 123 Main St, Your City, ST",
-    "mapboxBbox": null
+    "addressPlaceholder": "e.g., 123 Easton Ave, New Brunswick, NJ",
+    "mapboxBbox": [
+      -74.55,
+      40.43,
+      -74.35,
+      40.55
+    ]
   },
   "students": {
-    "emailDomains": ["example.edu"]
+    "emailDomains": [
+      "rutgers.edu",
+      "scarletmail.rutgers.edu"
+    ]
   },
   "contact": {
-    "email": "hello@example.org"
+    "email": "am4015@scarletmail.rutgers.edu"
   },
   "theme": {
-    "primary": ["#F7EBFF", "#E5D4FF", "#9470FF", "#5933BF", "#29008A"],
-    "secondary": ["#D4FCD4", "#8FFFBA", "#00FF82", "#00BD66", "#00302E"],
-    "highlight": ["#FFFFB2", "#F2FF78", "#D4FC00", "#99C200", "#528200"]
+    "primary": [
+      "#FFF0F3",
+      "#F9D2DA",
+      "#E8577A",
+      "#E0234F",
+      "#CC0033"
+    ],
+    "secondary": [
+      "#F4F5F6",
+      "#DDE1E4",
+      "#9AA3AA",
+      "#5F6A72",
+      "#2B3035"
+    ],
+    "highlight": [
+      "#FFF7E0",
+      "#FFE7A3",
+      "#FFCC33",
+      "#D9A400",
+      "#8A6800"
+    ]
   },
   "logo": {
     "headerInitials": "RYL",
-    "headerSubtitle": "More Perfect University",
+    "headerSubtitle": "New Brunswick",
     "homepageLineOne": "RATE YOUR",
     "homepageLineTwo": "LANDLORD",
-    "pennantLabel": "MPUNIVERSITY",
+    "pennantLabel": "NEW BRUNSWICK",
     "colors": {
       "headerText": "#FFFFFF",
-      "headerPennant": "#50438F",
+      "headerPennant": "#8A0022",
       "homepageText": "#101222",
-      "homepagePennant": "#101222",
-      "pennantStripe": "#C6B4DB",
-      "pennantText": "#C6B4DB"
+      "homepagePennant": "#CC0033",
+      "pennantStripe": "#FFFFFF",
+      "pennantText": "#FFFFFF"
     }
   },
   "about": {
-    "mission": "We help tenants share honest information about local landlords, so nobody has to sign a lease blind."
+    "mission": "We help New Brunswick tenants share honest information about local landlords, so nobody has to sign a lease blind. Run by Rutgers students; not affiliated with or endorsed by Rutgers University."
   },
   "resources": [
     {
       "category": "Tenant Rights and Awareness",
       "links": [
-        { "title": "HUD: Tenant Rights", "url": "https://www.hud.gov/topics/rental_assistance/tenantrights", "description": "Federal overview of tenant rights. Replace with your state's tenant guide." }
+        {
+          "title": "Truth in Renting (NJ DCA)",
+          "url": "https://www.nj.gov/dca/codes/publications/pdf_lti/t_i_r.pdf",
+          "description": "New Jersey's official guide to tenant and landlord rights."
+        },
+        {
+          "title": "NJ Housing Resource Center",
+          "url": "https://www.njhrc.gov/",
+          "description": "State directory of housing help and rental resources."
+        },
+        {
+          "title": "Rutgers Off-Campus Housing Listings",
+          "url": "https://offcampushousing.rutgers.edu/",
+          "description": "Rutgers' listing service for off-campus rentals."
+        }
       ]
     },
     {
       "category": "Legal Aid",
       "links": [
-        { "title": "Find Legal Aid (LSC)", "url": "https://www.lsc.gov/about-lsc/what-legal-aid/get-legal-help", "description": "Find a free legal aid office near you. Replace with your local legal clinic." }
+        {
+          "title": "Rutgers Student Legal Services",
+          "url": "https://rusls.rutgers.edu/",
+          "description": "Free legal advice for Rutgers students, including lease reviews and landlord disputes."
+        },
+        {
+          "title": "Legal Services of New Jersey",
+          "url": "https://www.lsnj.org/",
+          "description": "Free civil legal help for low-income New Jerseyans."
+        },
+        {
+          "title": "LSNJLaw: Housing",
+          "url": "https://www.lsnjlaw.org/Housing/Pages/default.aspx",
+          "description": "Plain-language guides to NJ housing law: security deposits, repairs, evictions."
+        }
       ]
     },
     {
       "category": "Hotlines",
       "links": [
-        { "title": "211", "url": "https://www.211.org/", "description": "Local help with housing, utilities and emergencies." }
+        {
+          "title": "NJ 211",
+          "url": "https://www.nj211.org/",
+          "description": "Dial 211 for local help with housing, utilities and emergencies."
+        }
       ]
     }
   ],
   "legal": {
-    "organizationName": "Your Organization",
-    "abbreviation": "YO",
-    "websiteUrl": "https://example.org",
-    "mailingAddress": "Your mailing address",
-    "governingLaw": "the laws of your state",
-    "courtVenue": "the courts of your county",
-    "lastUpdated": "2026-11-22"
+    "organizationName": "Rate Your Landlord Rutgers (student-run)",
+    "abbreviation": "RYL",
+    "websiteUrl": "https://rutgersrateyourlandlord.vercel.app",
+    "mailingAddress": "New Brunswick, NJ",
+    "governingLaw": "the laws of the State of New Jersey",
+    "courtVenue": "the courts of Middlesex County, New Jersey",
+    "lastUpdated": "2026-12-10"
   },
   "limits": {
     "reviewsPerDay": 5,
