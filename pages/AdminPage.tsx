@@ -15,15 +15,14 @@ const AdminPage: React.FC = () => {
   const navigate = useNavigate();
   const [pendingLandlords, setPendingLandlords] = useState<Landlord[]>([]);
   const [pendingReviews, setPendingReviews] = useState<Review[]>([]);
-  const [attachedReviewsMap, setAttachedReviewsMap] = useState<Record<number, Review>>({});
+  const [attachedReviewsMap, setAttachedReviewsMap] = useState<Record<string, Review>>({});
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'landlords' | 'reviews'>('landlords');
   const [stats, setStats] = useState<{ landlordCount: number; reviewCount: number; addressCount: number; userCount: number } | null>(null);
 
-  // TEMP: auth bypass for preview
-  // useEffect(() => {
-  //   if (!authLoading && !isAdmin) navigate('/');
-  // }, [isAdmin, authLoading, navigate]);
+  useEffect(() => {
+    if (!authLoading && !isAdmin) navigate('/');
+  }, [isAdmin, authLoading, navigate]);
 
   useEffect(() => {
     if (isAdmin) {
@@ -42,7 +41,7 @@ const AdminPage: React.FC = () => {
       // Fetch the first review for each pending landlord independently of verification_status
       if (fetchedLandlords.length > 0) {
         const reviewLists = await Promise.all(fetchedLandlords.map(l => api.getReviewsByLandlordId(l.id)));
-        const map: Record<number, Review> = {};
+        const map: Record<string, Review> = {};
         fetchedLandlords.forEach((l, i) => {
           const first = reviewLists[i][0];
           if (first) map[l.id] = first;
@@ -54,19 +53,19 @@ const AdminPage: React.FC = () => {
     } finally { setLoading(false); }
   };
 
-  const handleApproveLandlord = async (id: number) => {
+  const handleApproveLandlord = async (id: string) => {
     if (!window.confirm('Are you sure you want to approve this landlord?')) return;
     try { await api.updateLandlordStatus(id, 'approved'); await fetchPendingItems(); }
     catch (error) { alert(`Failed to approve landlord: ${error && error.message ? error.message : String(error)}`); }
   };
 
-  const handleRejectLandlord = async (id: number) => {
+  const handleRejectLandlord = async (id: string) => {
     if (!window.confirm('Are you sure you want to reject this landlord?')) return;
     try { await api.updateLandlordStatus(id, 'rejected'); await fetchPendingItems(); }
     catch (error) { alert(`Failed to reject landlord: ${error instanceof Error ? error.message : String(error)}`); }
   };
 
-  const handleApproveReview = async (id: number) => {
+  const handleApproveReview = async (id: string) => {
     if (!window.confirm('Are you sure you want to approve this review?')) return;
     try { await api.updateReviewVerificationStatus(id, 'verified'); await fetchPendingItems(); alert('Review approved.'); }
     catch (error) { alert(`Failed to approve review: ${error?.message || 'Unknown error'}`); }
@@ -78,7 +77,7 @@ const AdminPage: React.FC = () => {
     catch (error) { alert(`Failed to reject review: ${error?.message || 'Unknown error'}`); }
   };
 
-  // TEMP: if (authLoading || !isAdmin) return null;
+  if (authLoading || !isAdmin) return null;
 
   return (
     <div className="admin-page">

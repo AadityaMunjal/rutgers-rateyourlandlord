@@ -1,4 +1,5 @@
 import React from 'react';
+import { siteConfig } from '../siteConfig';
 
 const ContactPage: React.FC = () => {
   return (
@@ -10,7 +11,7 @@ const ContactPage: React.FC = () => {
       <h2>Email</h2>
       <p>
         You can email us at{' '}
-        <a href="mailto:[insert email]">[insert email]</a>.
+        <a href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a>.
       </p>
     </div>
   );

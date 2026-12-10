@@ -1,6 +1,7 @@
 import React from 'react';
 import { AddressAutofill } from '@mapbox/search-js-react';
 import type { AddressAutofillRetrieveResponse } from '@mapbox/search-js-core';
+import { siteConfig, mapboxOptions } from '../siteConfig';
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN as string;
 
@@ -163,7 +164,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
         <label htmlFor="propertyAddress" className="form-label">Property Address</label>
         <AddressAutofill
           accessToken={MAPBOX_TOKEN}
-          options={{ country: 'US', language: 'en' }}
+          options={mapboxOptions}
           onRetrieve={(res: AddressAutofillRetrieveResponse) => {
             const f = res.features[0];
             if (!f) return;
@@ -180,7 +181,7 @@ const ReviewForm: React.FC<ReviewFormProps> = ({
             id="propertyAddress"
             value={propertyAddress}
             onChange={e => setPropertyAddress(e.target.value)}
-            placeholder="e.g., 123 Main St, Pittsburgh, PA"
+            placeholder={siteConfig.location.addressPlaceholder}
             className="form-input"
             autoComplete="street-address"
             required

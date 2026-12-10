@@ -1,58 +1,39 @@
 import type { Landlord, Review } from '../types';
 
 export type ReviewUpdate = Partial<
-  Omit<Review, 'id' | 'landlord_id' | 'is_deleted' | 'created_at' | 'user_id' | 'created_by_student'>
+  Omit<Review, 'id' | 'landlord_id' | 'is_deleted' | 'created_at' | 'updated_at' | 'is_mine' | 'created_by_student' | 'verification_status'>
 >;
+
+/** What a reviewer submits. The server sets the author, created_by_student and verification_status. */
+export type NewReview = Omit<
+  Review,
+  'id' | 'is_deleted' | 'created_at' | 'updated_at' | 'is_mine' | 'created_by_student' | 'verification_status'
+>;
+
+export type AdminStats = { landlordCount: number; reviewCount: number; addressCount: number; userCount: number };
 
 export interface IApiService {
   getLandlords(): Promise<Landlord[]>;
-  getLandlordById(id: number): Promise<Landlord | undefined>;
-  getReviewsByLandlordId(landlordId: number, includeDeleted?: boolean): Promise<Review[]>;
-  getReviewById(reviewId: number): Promise<Review | undefined>;
-  getLatestReviewForLandlordByUser(landlordId: number, userId: string): Promise<Review | undefined>;
+  getLandlordById(id: string): Promise<Landlord | undefined>;
+  getReviewsByLandlordId(landlordId: string, includeDeleted?: boolean): Promise<Review[]>;
+  getReviewById(reviewId: string): Promise<Review | undefined>;
+  getMyLatestReviewForLandlord(landlordId: string): Promise<Review | undefined>;
   addLandlord(
-    landlordData: Omit<Landlord, 'id' | 'is_deleted' | 'created_at' | 'status'>,
-    reviewData?: Omit<Review, 'id' | 'landlord_id' | 'is_deleted' | 'created_at' | 'updated_at'>
+    landlordData: { name: string; addresses?: string[] },
+    reviewData?: Omit<NewReview, 'landlord_id'>
   ): Promise<Landlord>;
-  addReview(
-    reviewData: Omit<Review, 'id' | 'is_deleted' | 'created_at' | 'updated_at'>
-  ): Promise<Review>;
-  deleteLandlord(landlordId: number): Promise<boolean>;
-  updateReview(reviewId: number, data: ReviewUpdate): Promise<void>;
-  deleteReview(reviewId: number): Promise<boolean>;
-  restoreReview(reviewId: number): Promise<boolean>;
+  addReview(reviewData: NewReview): Promise<Review>;
+  deleteLandlord(landlordId: string): Promise<boolean>;
+  updateReview(reviewId: string, data: { [K in keyof ReviewUpdate]: ReviewUpdate[K] | null }): Promise<void>;
+  deleteReview(reviewId: string): Promise<boolean>;
+  restoreReview(reviewId: string): Promise<boolean>;
   getPendingLandlords(): Promise<Landlord[]>;
   getPendingReviews(): Promise<Review[]>;
-  updateLandlordStatus(landlordId: number, status: 'pending' | 'approved' | 'rejected'): Promise<boolean>;
+  updateLandlordStatus(landlordId: string, status: 'pending' | 'approved' | 'rejected'): Promise<boolean>;
   updateReviewVerificationStatus(
-    reviewId: number,
+    reviewId: string,
     verificationStatus: 'unverified' | 'pending' | 'verified'
   ): Promise<boolean>;
-  updateLandlordAddresses(landlordId: number, addresses: string[]): Promise<boolean>;
-  getAdminStats(): Promise<{ landlordCount: number; reviewCount: number; addressCount: number; userCount: number }>;
-}
-
-export interface IAuthService {
-  getSession(): Promise<{ id: string; email: string } | null>;
-  onAuthStateChange(
-    callback: (user: { id: string; email: string } | null) => void
-  ): { unsubscribe: () => void };
-  signIn(
-    email: string,
-    password: string
-  ): Promise<{ success: boolean; user?: { id: string; email: string }; error?: string; emailNotVerified?: boolean }>;
-  signUp(
-    email: string,
-    password: string,
-    options: { redirectTo: string }
-  ): Promise<{ success: boolean; error?: string }>;
-  signOut(): Promise<void>;
-  resetPassword(email: string, options: { redirectTo: string }): Promise<{ success: boolean; error?: string }>;
-  updatePassword(password: string): Promise<{ success: boolean; error?: string }>;
-  verifyOtp(params: {
-    tokenHash: string;
-    type: 'recovery' | 'signup' | 'invite' | 'email' | 'email_change';
-  }): Promise<{ error?: string }>;
-  exchangeCodeForSession(code: string): Promise<{ error?: string }>;
-  checkIsAdmin(email: string): Promise<boolean>;
+  updateLandlordAddresses(landlordId: string, addresses: string[]): Promise<boolean>;
+  getAdminStats(): Promise<AdminStats>;
 }

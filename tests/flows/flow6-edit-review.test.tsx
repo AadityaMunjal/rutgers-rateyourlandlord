@@ -5,14 +5,13 @@ import userEvent from '@testing-library/user-event';
 import { renderWithRoutes } from '../utils/renderWithProviders';
 import {
   createMockApiService,
-  createLoggedInAuth,
+  LOGGED_IN,
   TEST_LANDLORD,
   TEST_REVIEW,
   TEST_USER,
 } from '../utils/createMockServices';
 import { getUpdateReviewButton } from '../utils/queryHelpers';
 
-vi.mock('../../components/TurnstileWidget');
 
 beforeEach(() => {
   window.alert = vi.fn();
@@ -27,7 +26,7 @@ describe('Flow 6: Edit Review', () => {
       getReviewById: vi.fn().mockResolvedValue(TEST_REVIEW),
       updateReview: vi.fn().mockResolvedValue(undefined),
     });
-    const auth = createLoggedInAuth(TEST_USER);
+    const auth = LOGGED_IN;
 
     const { default: EditReviewPage } = await import('../../pages/EditReviewPage');
 
@@ -49,7 +48,7 @@ describe('Flow 6: Edit Review', () => {
 
     await waitFor(() => {
       expect(api.updateReview).toHaveBeenCalledWith(
-        10,
+        '10',
         expect.objectContaining({ comment: 'Updated comment about the landlord.' })
       );
     });
@@ -60,10 +59,10 @@ describe('Flow 6: Edit Review', () => {
       getLandlordById: vi.fn().mockResolvedValue(TEST_LANDLORD),
       getReviewById: vi.fn().mockResolvedValue({
         ...TEST_REVIEW,
-        user_id: 'other-user-id',
+        is_mine: false,
       }),
     });
-    const auth = createLoggedInAuth(TEST_USER);
+    const auth = LOGGED_IN;
 
     const { default: EditReviewPage } = await import('../../pages/EditReviewPage');
     const { default: LandlordPage } = await import('../../pages/LandlordPage');

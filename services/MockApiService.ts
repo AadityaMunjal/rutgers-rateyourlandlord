@@ -1,69 +1,69 @@
-import type { IApiService, ReviewUpdate } from './interfaces';
+import type { AdminStats, IApiService, NewReview, ReviewUpdate } from './interfaces';
 import type { Landlord, Review } from '../types';
+import { siteConfig } from '../siteConfig';
 
-// Clearly fake Pittsburgh landlord data for demo/development mode
+// Clearly fake landlord data (city comes from site.config.json) for demo/development mode
 const MOCK_LANDLORDS: Landlord[] = [
   {
-    id: 1,
+    id: 'demo-1',
     name: 'Demo: John Peterson',
-    addresses: ['123 Forbes Ave', '125 Forbes Ave'],
-    city: 'Pittsburgh',
+    addresses: ['123 Main St', '125 Main St'],
+    city: siteConfig.location.city,
     status: 'approved',
     is_deleted: false,
     created_at: '2024-01-15T10:00:00Z',
   },
   {
-    id: 2,
+    id: 'demo-2',
     name: 'Demo: Margaret Sullivan',
     addresses: ['456 Craig St'],
-    city: 'Pittsburgh',
+    city: siteConfig.location.city,
     status: 'approved',
     is_deleted: false,
     created_at: '2024-02-03T14:30:00Z',
   },
   {
-    id: 3,
-    name: 'Demo: Oakland Properties LLC',
+    id: 'demo-3',
+    name: 'Demo: Campus Properties LLC',
     addresses: ['789 Atwood St', '791 Atwood St', '793 Atwood St'],
-    city: 'Pittsburgh',
+    city: siteConfig.location.city,
     status: 'approved',
     is_deleted: false,
     created_at: '2024-03-20T09:15:00Z',
   },
   {
-    id: 4,
+    id: 'demo-4',
     name: 'Demo: Robert Kaminski',
     addresses: ['22 Semple St'],
-    city: 'Pittsburgh',
+    city: siteConfig.location.city,
     status: 'approved',
     is_deleted: false,
     created_at: '2024-04-10T11:45:00Z',
   },
   {
-    id: 5,
+    id: 'demo-5',
     name: 'Demo: Shadyside Rentals Inc.',
     addresses: ['310 S Aiken Ave', '312 S Aiken Ave'],
-    city: 'Pittsburgh',
+    city: siteConfig.location.city,
     status: 'approved',
     is_deleted: false,
     created_at: '2024-05-01T08:00:00Z',
   },
 ];
 
-const MOCK_REVIEWS: Record<number, Review[]> = {
-  1: [
+const MOCK_REVIEWS: Record<string, Review[]> = {
+  'demo-1': [
     {
-      id: 101,
-      landlord_id: 1,
-      rating: 4,
-      communication: 5,
-      maintenance: 4,
-      respect: 4,
+      id: 'demo-r101',
+      landlord_id: 'demo-1',
+      is_mine: false,
+      landlord_rating: 4,
+      building_rating: 4,
       comment:
         '[DEMO REVIEW] John was generally a great landlord. Very responsive to maintenance requests and always professional. The apartment was well-maintained and he respected our privacy.',
       would_rent_again: true,
       rent_amount: 1200,
-      property_address: '123 Forbes Ave, Apt 2B',
+      property_address: '123 Main St, Apt 2B',
       verification_status: 'verified',
       created_by_student: true,
       tags: ['Communicative', 'Timely Maintenance', 'Pet Friendly'],
@@ -72,17 +72,16 @@ const MOCK_REVIEWS: Record<number, Review[]> = {
       updated_at: '2024-06-01T12:00:00Z',
     },
     {
-      id: 102,
-      landlord_id: 1,
-      rating: 3,
-      communication: 3,
-      maintenance: 2,
-      respect: 4,
+      id: 'demo-r102',
+      landlord_id: 'demo-1',
+      is_mine: false,
+      landlord_rating: 3,
+      building_rating: 2,
       comment:
         '[DEMO REVIEW] Decent landlord overall. Took a while to fix a leaky faucet (about 2 weeks), but was always polite. Returned security deposit on time.',
       would_rent_again: false,
       rent_amount: 1150,
-      property_address: '125 Forbes Ave, Apt 1A',
+      property_address: '125 Main St, Apt 1A',
       verification_status: 'unverified',
       created_by_student: false,
       tags: ['Slow Communication', 'Communicative'],
@@ -91,14 +90,13 @@ const MOCK_REVIEWS: Record<number, Review[]> = {
       updated_at: '2024-07-15T09:30:00Z',
     },
   ],
-  2: [
+  'demo-2': [
     {
-      id: 201,
-      landlord_id: 2,
-      rating: 5,
-      communication: 5,
-      maintenance: 5,
-      respect: 5,
+      id: 'demo-r201',
+      landlord_id: 'demo-2',
+      is_mine: false,
+      landlord_rating: 5,
+      building_rating: 5,
       comment:
         '[DEMO REVIEW] Margaret is an amazing landlord! She fixed every issue within 24 hours, was always respectful, and even left a welcome gift when we moved in.',
       would_rent_again: true,
@@ -111,12 +109,11 @@ const MOCK_REVIEWS: Record<number, Review[]> = {
       updated_at: '2024-08-20T15:00:00Z',
     },
     {
-      id: 202,
-      landlord_id: 2,
-      rating: 5,
-      communication: 4,
-      maintenance: 5,
-      respect: 5,
+      id: 'demo-r202',
+      landlord_id: 'demo-2',
+      is_mine: false,
+      landlord_rating: 5,
+      building_rating: 5,
       comment:
         '[DEMO REVIEW] One of the best renting experiences I have had. The apartment was clean, repairs were done quickly, and Margaret was always fair.',
       would_rent_again: true,
@@ -129,14 +126,13 @@ const MOCK_REVIEWS: Record<number, Review[]> = {
       updated_at: '2024-09-05T10:00:00Z',
     },
   ],
-  3: [
+  'demo-3': [
     {
-      id: 301,
-      landlord_id: 3,
-      rating: 2,
-      communication: 1,
-      maintenance: 2,
-      respect: 2,
+      id: 'demo-r301',
+      landlord_id: 'demo-3',
+      is_mine: false,
+      landlord_rating: 2,
+      building_rating: 2,
       comment:
         '[DEMO REVIEW] Very hard to get in touch with. Maintenance requests often went unanswered for weeks. The property management company was unresponsive.',
       would_rent_again: false,
@@ -149,12 +145,11 @@ const MOCK_REVIEWS: Record<number, Review[]> = {
       updated_at: '2024-05-10T08:00:00Z',
     },
     {
-      id: 302,
-      landlord_id: 3,
-      rating: 3,
-      communication: 2,
-      maintenance: 3,
-      respect: 3,
+      id: 'demo-r302',
+      landlord_id: 'demo-3',
+      is_mine: false,
+      landlord_rating: 3,
+      building_rating: 3,
       comment:
         '[DEMO REVIEW] Average experience. Communication could be better but they do fix things eventually. Great location for students.',
       would_rent_again: false,
@@ -167,14 +162,13 @@ const MOCK_REVIEWS: Record<number, Review[]> = {
       updated_at: '2024-06-22T14:00:00Z',
     },
   ],
-  4: [
+  'demo-4': [
     {
-      id: 401,
-      landlord_id: 4,
-      rating: 4,
-      communication: 4,
-      maintenance: 4,
-      respect: 5,
+      id: 'demo-r401',
+      landlord_id: 'demo-4',
+      is_mine: false,
+      landlord_rating: 4,
+      building_rating: 4,
       comment:
         '[DEMO REVIEW] Robert is a hands-off landlord which I appreciated. He respected our privacy and fixed things promptly.',
       would_rent_again: true,
@@ -187,14 +181,13 @@ const MOCK_REVIEWS: Record<number, Review[]> = {
       updated_at: '2024-10-01T11:00:00Z',
     },
   ],
-  5: [
+  'demo-5': [
     {
-      id: 501,
-      landlord_id: 5,
-      rating: 3,
-      communication: 3,
-      maintenance: 3,
-      respect: 3,
+      id: 'demo-r501',
+      landlord_id: 'demo-5',
+      is_mine: false,
+      landlord_rating: 3,
+      building_rating: 3,
       comment:
         '[DEMO REVIEW] Pretty standard property management experience. Nothing exceptional but nothing terrible either. They keep common areas clean.',
       would_rent_again: true,
@@ -211,88 +204,74 @@ const MOCK_REVIEWS: Record<number, Review[]> = {
 
 let nextId = 1000;
 
+const allReviews = () => Object.values(MOCK_REVIEWS).flat();
+
+/** In-memory demo data. Nothing is saved; sign-in isn't available in demo mode. */
 export class MockApiService implements IApiService {
   async getLandlords(): Promise<Landlord[]> {
-    return MOCK_LANDLORDS.filter((landlord) => !landlord.is_deleted);
+    return MOCK_LANDLORDS.filter(landlord => !landlord.is_deleted);
   }
 
-  async getLandlordById(id: number): Promise<Landlord | undefined> {
-    return MOCK_LANDLORDS.find((l) => l.id === id && !l.is_deleted);
+  async getLandlordById(id: string): Promise<Landlord | undefined> {
+    return MOCK_LANDLORDS.find(l => l.id === id && !l.is_deleted);
   }
 
-  async deleteLandlord(landlordId: number): Promise<boolean> {
-    const landlord = MOCK_LANDLORDS.find((l) => l.id === landlordId && !l.is_deleted);
+  async deleteLandlord(landlordId: string): Promise<boolean> {
+    const landlord = MOCK_LANDLORDS.find(l => l.id === landlordId && !l.is_deleted);
     if (!landlord) throw new Error('Landlord not found.');
     landlord.is_deleted = true;
     return true;
   }
 
-  async getReviewsByLandlordId(landlordId: number, includeDeleted = false): Promise<Review[]> {
+  async getReviewsByLandlordId(landlordId: string, includeDeleted = false): Promise<Review[]> {
     const reviews = MOCK_REVIEWS[landlordId] ?? [];
     return includeDeleted ? [...reviews] : reviews.filter(review => !review.is_deleted);
   }
 
-  async getReviewById(reviewId: number): Promise<Review | undefined> {
-    for (const reviews of Object.values(MOCK_REVIEWS)) {
-      const found = reviews.find((r) => r.id === reviewId);
-      if (found) return { ...found };
-    }
+  async getReviewById(reviewId: string): Promise<Review | undefined> {
+    const found = allReviews().find(r => r.id === reviewId);
+    return found ? { ...found } : undefined;
+  }
+
+  async getMyLatestReviewForLandlord(_landlordId: string): Promise<Review | undefined> {
     return undefined;
   }
 
-  async getLatestReviewForLandlordByUser(
-    _landlordId: number,
-    _userId: string
-  ): Promise<Review | undefined> {
-    return undefined;
-  }
-
-  async uploadVerificationFile(_file: File, _userId: string, _reviewId: number): Promise<string> {
-    return 'demo/mock-verification-file.pdf';
-  }
-
-  async deleteVerificationFile(_filePath: string): Promise<void> {}
-
-  async getVerificationFileUrl(_filePath: string): Promise<string> {
-    return '#';
-  }
-
-  async addLandlord(
-    landlordData: Omit<Landlord, 'id' | 'is_deleted' | 'created_at' | 'status'>
-  ): Promise<Landlord> {
+  async addLandlord(landlordData: { name: string; addresses?: string[] }): Promise<Landlord> {
     return {
       ...landlordData,
-      id: ++nextId,
+      id: `demo-${++nextId}`,
+      city: siteConfig.location.city,
       status: 'pending',
       is_deleted: false,
       created_at: new Date().toISOString(),
     };
   }
 
-  async addReview(
-    reviewData: Omit<Review, 'id' | 'is_deleted' | 'created_at' | 'updated_at' | 'verification_file_url'>
-  ): Promise<Review> {
+  async addReview(reviewData: NewReview): Promise<Review> {
     return {
       ...reviewData,
-      id: ++nextId,
+      id: `demo-r${++nextId}`,
+      is_mine: false,
+      created_by_student: false,
+      verification_status: 'pending',
       is_deleted: false,
-      verification_file_url: undefined,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
   }
 
-  async updateReview(_reviewId: number, _data: ReviewUpdate): Promise<void> {}
+  async updateReview(_reviewId: string, _data: { [K in keyof ReviewUpdate]: ReviewUpdate[K] | null }): Promise<void> {}
 
-  async deleteReview(reviewId: number): Promise<boolean> {
-    const review = Object.values(MOCK_REVIEWS).flat().find(r => r.id === reviewId);
+  async deleteReview(reviewId: string): Promise<boolean> {
+    const review = allReviews().find(r => r.id === reviewId);
     if (!review) throw new Error('Review not found.');
     review.is_deleted = true;
     return true;
   }
 
-  async restoreReview(reviewId: number): Promise<boolean> {
-    const review = Object.values(MOCK_REVIEWS).flat().find(r => r.id === reviewId);
+  async restoreReview(reviewId: string): Promise<boolean> {
+    const review = allReviews().find(r => r.id === reviewId);
     if (!review) throw new Error('Review not found.');
     review.is_deleted = false;
     return true;
@@ -306,31 +285,28 @@ export class MockApiService implements IApiService {
     return [];
   }
 
-  async updateLandlordStatus(
-    _landlordId: number,
-    _status: 'pending' | 'approved' | 'rejected'
-  ): Promise<boolean> {
+  async updateLandlordStatus(_landlordId: string, _status: 'pending' | 'approved' | 'rejected'): Promise<boolean> {
     return true;
   }
 
   async updateReviewVerificationStatus(
-    _reviewId: number,
+    _reviewId: string,
     _verificationStatus: 'unverified' | 'pending' | 'verified'
   ): Promise<boolean> {
     return true;
   }
 
-  async updateLandlordAddresses(_landlordId: number, _addresses: string[]): Promise<boolean> {
+  async updateLandlordAddresses(_landlordId: string, _addresses: string[]): Promise<boolean> {
     return true;
   }
 
-  async getAdminStats(): Promise<{ landlordCount: number; reviewCount: number; addressCount: number; userCount: number }> {
-    const allReviews = Object.values(MOCK_LANDLORDS).flatMap(() => []);
+  async getAdminStats(): Promise<AdminStats> {
+    const live = allReviews().filter(r => !r.is_deleted);
     return {
       landlordCount: MOCK_LANDLORDS.filter(l => !l.is_deleted && l.status === 'approved').length,
-      reviewCount: 12,
-      addressCount: 8,
-      userCount: -1,
+      reviewCount: live.length,
+      addressCount: new Set(live.map(r => r.property_address?.trim().toLowerCase()).filter(Boolean)).size,
+      userCount: 0, // demo data has no real authors
     };
   }
 }

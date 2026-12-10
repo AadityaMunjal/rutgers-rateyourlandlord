@@ -2,43 +2,42 @@ import React, { ReactElement } from 'react';
 import { render, RenderResult } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ServicesProvider } from '../../context/ServicesContext';
-import { AuthProvider } from '../../context/AuthContext';
+import { StaticAuthProvider, type AuthState } from '../../context/AuthContext';
 import { DataProvider } from '../../context/DataContext';
-import type { IApiService, IAuthService } from '../../services/interfaces';
-import { createMockApiService, createMockAuthService } from './createMockServices';
+import type { IApiService } from '../../services/interfaces';
+import { createMockApiService } from './createMockServices';
 
 interface RenderOptions {
   api?: IApiService;
-  auth?: IAuthService;
+  /** Defaults to logged out. Use LOGGED_IN or ADMIN from createMockServices. */
+  auth?: Partial<AuthState>;
   initialRoute?: string;
 }
 
 interface RenderPageResult extends RenderResult {
   api: IApiService;
-  auth: IAuthService;
 }
 
-export function renderPage(
-  ui: ReactElement,
-  options: RenderOptions = {}
-): RenderPageResult {
-  const api = options.api ?? createMockApiService();
-  const auth = options.auth ?? createMockAuthService();
-  const initialRoute = options.initialRoute ?? '/';
-
-  const result = render(
+function Providers({ api, auth, initialRoute, children }: Required<Pick<RenderOptions, 'api' | 'initialRoute'>> & { auth?: Partial<AuthState>; children: React.ReactNode }) {
+  return (
     <MemoryRouter initialEntries={[initialRoute]}>
-      <ServicesProvider api={api} auth={auth}>
-        <AuthProvider>
-          <DataProvider>
-            {ui}
-          </DataProvider>
-        </AuthProvider>
+      <ServicesProvider api={api}>
+        <StaticAuthProvider value={auth}>
+          <DataProvider>{children}</DataProvider>
+        </StaticAuthProvider>
       </ServicesProvider>
     </MemoryRouter>
   );
+}
 
-  return { ...result, api, auth };
+export function renderPage(ui: ReactElement, options: RenderOptions = {}): RenderPageResult {
+  const api = options.api ?? createMockApiService();
+  const result = render(
+    <Providers api={api} auth={options.auth} initialRoute={options.initialRoute ?? '/'}>
+      {ui}
+    </Providers>
+  );
+  return { ...result, api };
 }
 
 interface RouteConfig {
@@ -46,40 +45,16 @@ interface RouteConfig {
   element: ReactElement;
 }
 
-interface RenderWithRoutesOptions {
-  api?: IApiService;
-  auth?: IAuthService;
-  initialRoute?: string;
-}
-
-interface RenderWithRoutesResult extends RenderResult {
-  api: IApiService;
-  auth: IAuthService;
-}
-
-export function renderWithRoutes(
-  routes: RouteConfig[],
-  options: RenderWithRoutesOptions = {}
-): RenderWithRoutesResult {
+export function renderWithRoutes(routes: RouteConfig[], options: RenderOptions = {}): RenderPageResult {
   const api = options.api ?? createMockApiService();
-  const auth = options.auth ?? createMockAuthService();
-  const initialRoute = options.initialRoute ?? '/';
-
   const result = render(
-    <MemoryRouter initialEntries={[initialRoute]}>
-      <ServicesProvider api={api} auth={auth}>
-        <AuthProvider>
-          <DataProvider>
-            <Routes>
-              {routes.map(({ path, element }) => (
-                <Route key={path} path={path} element={element} />
-              ))}
-            </Routes>
-          </DataProvider>
-        </AuthProvider>
-      </ServicesProvider>
-    </MemoryRouter>
+    <Providers api={api} auth={options.auth} initialRoute={options.initialRoute ?? '/'}>
+      <Routes>
+        {routes.map(({ path, element }) => (
+          <Route key={path} path={path} element={element} />
+        ))}
+      </Routes>
+    </Providers>
   );
-
-  return { ...result, api, auth };
+  return { ...result, api };
 }

@@ -26,8 +26,8 @@ const EditReviewPage: React.FC = () => {
   const [tags, setTags] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
 
-  const landlordId = Number(id);
-  const reviewIdNum = Number(reviewId);
+  const landlordId = id ?? '';
+  const reviewIdNum = reviewId ?? '';
 
   useEffect(() => {
     if (authLoading) return;
@@ -38,7 +38,7 @@ const EditReviewPage: React.FC = () => {
         navigate(`/landlord/${landlordId}`);
         return;
       }
-      if (!user || reviewData.user_id !== user.id) {
+      if (!user || !reviewData.is_mine) {
         alert('You can only edit your own reviews');
         navigate(`/landlord/${landlordId}`);
         return;
@@ -69,7 +69,6 @@ const EditReviewPage: React.FC = () => {
         rent_amount: rentAmount ? parseFloat(rentAmount) : null,
         bedrooms: bedrooms ? parseInt(bedrooms, 10) : null,
         property_address: propertyAddress || null,
-        verification_status: review?.verification_status || 'unverified',
         tags,
       });
       alert('Review updated successfully!');

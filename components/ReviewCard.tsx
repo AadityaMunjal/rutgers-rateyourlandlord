@@ -34,7 +34,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, onApprove, onReject }) 
     navigate(`/landlord/${review.landlord_id}/review/${review.id}/edit`);
   };
 
-  const isOwnReview = user && review.user_id === user.id;
+  const isOwnReview = !!user && review.is_mine === true;
 
   return (
     <div className={`review-card${review.is_deleted ? ' review-card--deleted' : ''}`}>

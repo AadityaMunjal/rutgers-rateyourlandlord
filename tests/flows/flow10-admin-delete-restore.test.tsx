@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { renderWithRoutes } from '../utils/renderWithProviders';
 import {
   createMockApiService,
-  createAdminAuth,
+  ADMIN,
   TEST_ADMIN,
   TEST_LANDLORD,
   TEST_REVIEW,
@@ -13,7 +13,6 @@ import {
 import type { Review } from '../../types';
 import { getDeleteButton, getRestoreButton } from '../utils/queryHelpers';
 
-vi.mock('../../components/TurnstileWidget');
 
 beforeEach(() => {
   window.alert = vi.fn();
@@ -22,7 +21,7 @@ beforeEach(() => {
 
 const DELETED_REVIEW: Review = {
   ...TEST_REVIEW,
-  id: 10,
+  id: '10',
   is_deleted: true,
   comment: 'This review was deleted.',
 };
@@ -35,7 +34,7 @@ describe('Flow 10: Admin Delete/Restore Reviews', () => {
       getReviewsByLandlordId: vi.fn().mockResolvedValue([TEST_REVIEW]),
       deleteReview: vi.fn().mockResolvedValue(true),
     });
-    const auth = createAdminAuth(TEST_ADMIN);
+    const auth = ADMIN;
 
     const { default: LandlordPage } = await import('../../pages/LandlordPage');
 
@@ -59,7 +58,7 @@ describe('Flow 10: Admin Delete/Restore Reviews', () => {
 
     // api.deleteReview should have been called with reviewId=10
     await waitFor(() => {
-      expect(api.deleteReview).toHaveBeenCalledWith(10);
+      expect(api.deleteReview).toHaveBeenCalledWith('10');
     });
   });
 
@@ -70,7 +69,7 @@ describe('Flow 10: Admin Delete/Restore Reviews', () => {
       getReviewsByLandlordId: vi.fn().mockResolvedValue([DELETED_REVIEW]),
       restoreReview: vi.fn().mockResolvedValue(true),
     });
-    const auth = createAdminAuth(TEST_ADMIN);
+    const auth = ADMIN;
 
     const { default: LandlordPage } = await import('../../pages/LandlordPage');
 
@@ -94,7 +93,7 @@ describe('Flow 10: Admin Delete/Restore Reviews', () => {
 
     // api.restoreReview should have been called
     await waitFor(() => {
-      expect(api.restoreReview).toHaveBeenCalledWith(10);
+      expect(api.restoreReview).toHaveBeenCalledWith('10');
     });
   });
 });

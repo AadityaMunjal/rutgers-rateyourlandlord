@@ -5,8 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { renderWithRoutes } from '../utils/renderWithProviders';
 import {
   createMockApiService,
-  createMockAuthService,
-  createLoggedInAuth,
+  LOGGED_IN,
   TEST_LANDLORD,
   TEST_USER,
 } from '../utils/createMockServices';
@@ -17,7 +16,6 @@ import {
   findLoginHeading,
 } from '../utils/queryHelpers';
 
-vi.mock('../../components/TurnstileWidget');
 
 beforeEach(() => {
   window.alert = vi.fn();
@@ -25,15 +23,15 @@ beforeEach(() => {
 });
 
 describe('Flow 7: Add Landlord', () => {
-  it('base: logged-in user; fill landlord name; complete captcha; submit → api.addLandlord called → navigated to /landlord/999', async () => {
+  it('base: logged-in user; fill landlord name; submit → api.addLandlord called → navigated to /landlord/999', async () => {
     const user = userEvent.setup();
     const api = createMockApiService({
       getLandlords: vi.fn().mockResolvedValue([]),
-      getLandlordById: vi.fn().mockResolvedValue({ ...TEST_LANDLORD, id: 999 }),
+      getLandlordById: vi.fn().mockResolvedValue({ ...TEST_LANDLORD, id: '999' }),
       getReviewsByLandlordId: vi.fn().mockResolvedValue([]),
-      addLandlord: vi.fn().mockResolvedValue({ ...TEST_LANDLORD, id: 999 }),
+      addLandlord: vi.fn().mockResolvedValue({ ...TEST_LANDLORD, id: '999' }),
     });
-    const auth = createLoggedInAuth(TEST_USER);
+    const auth = LOGGED_IN;
 
     const { default: AddLandlordPage } = await import('../../pages/AddLandlordPage');
     const { default: LandlordPage } = await import('../../pages/LandlordPage');
@@ -52,8 +50,6 @@ describe('Flow 7: Add Landlord', () => {
     // Fill in landlord name
     await user.type(getLandlordNameField(), 'New Test Landlord');
 
-    // Complete captcha
-    await user.click(screen.getByTestId('captcha-complete'));
 
     // Click submit
     await user.click(getSubmitLandlordButton());
@@ -71,15 +67,14 @@ describe('Flow 7: Add Landlord', () => {
     const api = createMockApiService({
       getLandlords: vi.fn().mockResolvedValue([]),
     });
-    const auth = createMockAuthService(); // no session = guest
+    const auth = undefined; // logged out
 
     const { default: AddLandlordPage } = await import('../../pages/AddLandlordPage');
-    const { default: LoginPage } = await import('../../pages/LoginPage');
 
     renderWithRoutes(
       [
         { path: '/add-landlord', element: <AddLandlordPage /> },
-        { path: '/login', element: <LoginPage /> },
+        { path: '/login', element: <div>Login screen</div> },
       ],
       { api, auth, initialRoute: '/add-landlord' }
     );
@@ -89,13 +84,11 @@ describe('Flow 7: Add Landlord', () => {
     // Fill in landlord name
     await user.type(getLandlordNameField(), 'Some Landlord');
 
-    // Complete captcha to enable submit button
-    await user.click(screen.getByTestId('captcha-complete'));
 
     // Click submit - user check happens first before turnstile check
     await user.click(getSubmitLandlordButton());
 
     // Should redirect to login page
-    await findLoginHeading();
+    expect(await screen.findByText('Login screen')).toBeInTheDocument();
   });
 });

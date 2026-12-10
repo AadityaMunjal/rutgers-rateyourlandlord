@@ -1,39 +1,14 @@
 import React from 'react';
+import { siteConfig } from '../siteConfig';
 
 const ResourcesPage: React.FC = () => {
-  const resources = [
-    {
-      category: "Tenant Rights and Awareness",
-      links: [
-        { title: "Resources", url: "resource.com", description: "Resource description" },
-         { title: "Resources", url: "resource.com", description: "Resource description" },
-         { title: "Resources", url: "resource.com", description: "Resource description" },
-      ]
-    },
-    {
-      category: "Legal Aid",
-      links: [
-         { title: "Resources", url: "resource.com", description: "Resource description" },
-         { title: "Resources", url: "resource.com", description: "Resource description" },
-         { title: "Resources", url: "resource.com", description: "Resource description" },
-      ]
-    },
-    {
-      category: "Hotlines",
-      links: [
-         { title: "Resources", url: "resource.com", description: "Resource description" },
-         { title: "Resources", url: "resource.com", description: "Resource description" },
-         { title: "Resources", url: "resource.com", description: "Resource description" },
-
-      ]
-    }
-  ];
+  const resources = siteConfig.resources;
 
   return (
     <div className="resources-page">
       <div className="hero">
         <h1>Renter Resources</h1>
-        <p className="hero__subtitle">Helpful information, legal aid, and support for tenants in [insert location here].</p>
+        <p className="hero__subtitle">Helpful information, legal aid, and support for tenants in {siteConfig.location.city}.</p>
       </div>
       <div className="resources-content">
         <div className="resources-categories">

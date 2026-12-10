@@ -1,18 +1,19 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { Landlord, Review } from '../types';
+import type { NewReview } from '../services/interfaces';
 import { useServices } from './ServicesContext';
 import { useAuth } from './AuthContext';
 
 interface DataContextType {
   landlords: Landlord[];
-  reviews: { [key: number]: Review[] };
-  getLandlord: (id: number) => Promise<Landlord | undefined>;
-  getReviewsForLandlord: (id: number) => Promise<Review[]>;
-  addLandlord: (landlordData: Omit<Landlord, 'id' | 'is_deleted' | 'created_at' | 'status'>, reviewData?: Omit<Review, 'id' | 'landlord_id' | 'is_deleted' | 'created_at' | 'updated_at'>) => Promise<Landlord>;
-  addReview: (reviewData: Omit<Review, 'id' | 'is_deleted' | 'created_at' | 'updated_at'>) => Promise<Review>;
-  deleteLandlord: (landlordId: number) => Promise<void>;
-  deleteReview: (reviewId: number, landlordId: number) => Promise<void>;
-  restoreReview: (reviewId: number, landlordId: number) => Promise<void>;
+  reviews: { [key: string]: Review[] };
+  getLandlord: (id: string) => Promise<Landlord | undefined>;
+  getReviewsForLandlord: (id: string) => Promise<Review[]>;
+  addLandlord: (landlordData: { name: string; addresses?: string[] }, reviewData?: Omit<NewReview, 'landlord_id'>) => Promise<Landlord>;
+  addReview: (reviewData: NewReview) => Promise<Review>;
+  deleteLandlord: (landlordId: string) => Promise<void>;
+  deleteReview: (reviewId: string, landlordId: string) => Promise<void>;
+  restoreReview: (reviewId: string, landlordId: string) => Promise<void>;
   loading: boolean;
   refreshLandlords: () => void;
 }
@@ -22,7 +23,7 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { api } = useServices();
   const [landlords, setLandlords] = useState<Landlord[]>([]);
-  const [reviews, setReviews] = useState<{ [key: number]: Review[] }>({});
+  const [reviews, setReviews] = useState<{ [key: string]: Review[] }>({});
   const [loading, setLoading] = useState(true);
   const { isAdmin, loading: authLoading } = useAuth();
 
@@ -42,7 +43,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     fetchLandlords();
   }, [fetchLandlords]);
 
-  const getLandlord = useCallback(async (id: number) => {
+  const getLandlord = useCallback(async (id: string) => {
     setLoading(true);
     try {
       return await api.getLandlordById(id);
@@ -54,7 +55,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [api]);
 
-  const getReviewsForLandlord = useCallback(async (id: number) => {
+  const getReviewsForLandlord = useCallback(async (id: string) => {
     setLoading(true);
     try {
       const landlordReviews = await api.getReviewsByLandlordId(id, isAdmin);
@@ -71,8 +72,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [api, isAdmin]);
 
   const handleAddLandlord = async (
-    landlordData: Omit<Landlord, 'id' | 'is_deleted' | 'created_at' | 'status'>,
-    reviewData?: Omit<Review, 'id' | 'landlord_id' | 'is_deleted' | 'created_at' | 'updated_at'>
+    landlordData: { name: string; addresses?: string[] },
+    reviewData?: Omit<NewReview, 'landlord_id'>
   ) => {
     const newLandlord = await api.addLandlord(landlordData, reviewData);
     fetchLandlords();
@@ -80,7 +81,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const handleAddReview = async (
-    reviewData: Omit<Review, 'id' | 'is_deleted' | 'created_at' | 'updated_at'>
+    reviewData: NewReview
   ) => {
     const newReview = await api.addReview(reviewData);
     setReviews(prev => {
@@ -91,7 +92,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return newReview;
   };
 
-  const handleDeleteLandlord = async (landlordId: number) => {
+  const handleDeleteLandlord = async (landlordId: string) => {
     if (!isAdmin) throw new Error('Only admins can delete landlords.');
     const deleted = await api.deleteLandlord(landlordId);
     if (!deleted) throw new Error('Could not delete landlord.');
@@ -103,7 +104,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
-  const handleDeleteReview = async (reviewId: number, landlordId: number) => {
+  const handleDeleteReview = async (reviewId: string, landlordId: string) => {
     await api.deleteReview(reviewId);
     setReviews(prev => {
       const next = { ...prev };
@@ -112,7 +113,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
-  const handleRestoreReview = async (reviewId: number, landlordId: number) => {
+  const handleRestoreReview = async (reviewId: string, landlordId: string) => {
     await api.restoreReview(reviewId);
     setReviews(prev => {
       const next = { ...prev };

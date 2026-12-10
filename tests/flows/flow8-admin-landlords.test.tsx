@@ -5,15 +5,13 @@ import userEvent from '@testing-library/user-event';
 import { renderWithRoutes } from '../utils/renderWithProviders';
 import {
   createMockApiService,
-  createMockAuthService,
-  createAdminAuth,
+  ADMIN,
   TEST_ADMIN,
   TEST_LANDLORD,
 } from '../utils/createMockServices';
 import type { Landlord } from '../../types';
 import { getApproveButton, findHomeHeading } from '../utils/queryHelpers';
 
-vi.mock('../../components/TurnstileWidget');
 
 beforeEach(() => {
   window.alert = vi.fn();
@@ -22,7 +20,7 @@ beforeEach(() => {
 
 const PENDING_LANDLORD: Landlord = {
   ...TEST_LANDLORD,
-  id: 1,
+  id: '1',
   name: 'Test Landlord',
   status: 'pending',
 };
@@ -35,7 +33,7 @@ describe('Flow 8: Admin Landlords', () => {
       getPendingReviews: vi.fn().mockResolvedValue([]),
       updateLandlordStatus: vi.fn().mockResolvedValue(true),
     });
-    const auth = createAdminAuth(TEST_ADMIN);
+    const auth = ADMIN;
 
     const { default: AdminPage } = await import('../../pages/AdminPage');
 
@@ -55,7 +53,7 @@ describe('Flow 8: Admin Landlords', () => {
 
     // api.updateLandlordStatus should have been called
     await waitFor(() => {
-      expect(api.updateLandlordStatus).toHaveBeenCalledWith(1, 'approved');
+      expect(api.updateLandlordStatus).toHaveBeenCalledWith('1', 'approved');
     });
   });
 
@@ -64,10 +62,7 @@ describe('Flow 8: Admin Landlords', () => {
       getLandlords: vi.fn().mockResolvedValue([]),
     });
     // Non-admin: getSession returns a user but checkIsAdmin returns false
-    const auth = createMockAuthService({
-      getSession: vi.fn().mockResolvedValue({ id: 'user-123', email: 'regular@example.com' }),
-      checkIsAdmin: vi.fn().mockResolvedValue(false),
-    });
+    const auth = { user: { id: 'user-123', email: 'regular@example.com' }, isAdmin: false };
 
     const { default: AdminPage } = await import('../../pages/AdminPage');
     const { default: MainPage } = await import('../../pages/MainPage');

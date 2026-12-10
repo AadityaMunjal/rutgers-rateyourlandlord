@@ -3,11 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import ReviewForm from '../components/ReviewForm';
-import TurnstileWidget from '../components/TurnstileWidget';
 import { useApiService } from '../context/ServicesContext';
-import { TurnstileInstance } from '@marsidev/react-turnstile';
 import { AddressAutofill } from '@mapbox/search-js-react';
 import type { AddressAutofillRetrieveResponse } from '@mapbox/search-js-core';
+import { siteConfig, mapboxOptions } from '../siteConfig';
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN as string;
 
@@ -24,10 +23,8 @@ const AddLandlordPage: React.FC = () => {
   const [propertyAddress, setPropertyAddress] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
-  const [turnstileToken, setTurnstileToken] = useState<string>('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
-  const turnstileRef = useRef<TurnstileInstance>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const api = useApiService();
@@ -66,7 +63,7 @@ const AddLandlordPage: React.FC = () => {
       l => l.status === 'approved' && l.name.toLowerCase() === value.trim().toLowerCase()
     );
 
-  const promptNavigate = (landlordId: number, landlordName: string) => {
+  const promptNavigate = (landlordId: string, landlordName: string) => {
     if (window.confirm(`"${landlordName}" already exists. Go to their page?`)) {
       navigate(`/landlord/${landlordId}`);
     }
@@ -78,7 +75,7 @@ const AddLandlordPage: React.FC = () => {
     setHighlightedIndex(-1);
   };
 
-  const handleSelectSuggestion = (id: number, selectedName: string) => {
+  const handleSelectSuggestion = (id: string, selectedName: string) => {
     setName(selectedName);
     setShowSuggestions(false);
     setHighlightedIndex(-1);
@@ -105,7 +102,6 @@ const AddLandlordPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) { navigate('/login'); return; }
-    if (!turnstileToken) { alert('Please complete the security verification.'); return; }
     if (!name) { alert('Please fill in landlord name.'); return; }
 
     // Check for exact match before submitting
@@ -116,17 +112,15 @@ const AddLandlordPage: React.FC = () => {
     }
 
     setUploading(true);
-    const landlordData = { name, addresses: address ? [address] : undefined, city: 'College Park' };
+    const landlordData = { name, addresses: address ? [address] : undefined };
     let reviewData;
     if (addReview) {
       reviewData = {
-        user_id: user?.id || undefined,
         landlord_rating, building_rating, comment,
         would_rent_again: wouldRentAgain,
         rent_amount: rentAmount ? parseFloat(rentAmount) : undefined,
         bedrooms: bedrooms ? parseInt(bedrooms, 10) : undefined,
         property_address: propertyAddress || undefined,
-        verification_status: 'pending' as const,
         tags,
       };
     }
@@ -138,8 +132,6 @@ const AddLandlordPage: React.FC = () => {
     } catch (err) {
       console.error('Failed to add landlord:', err);
       alert(`Failed to add landlord: ${err?.message || 'Unknown error'}`);
-      turnstileRef.current?.reset();
-      setTurnstileToken('');
     } finally {
       setUploading(false);
     }
@@ -195,7 +187,7 @@ const AddLandlordPage: React.FC = () => {
             <label htmlFor="address" className="form-label">Property Address (Optional)</label>
             <AddressAutofill
               accessToken={MAPBOX_TOKEN}
-              options={{ country: 'US', language: 'en' }}
+              options={mapboxOptions}
               onRetrieve={(res: AddressAutofillRetrieveResponse) => {
                 const f = res.features[0];
                 if (!f) return;
@@ -212,7 +204,7 @@ const AddLandlordPage: React.FC = () => {
                 onChange={e => setAddress(e.target.value)}
                 className="form-input"
                 autoComplete="street-address"
-                placeholder="e.g., 123 Main St, Pittsburgh, PA"
+                placeholder={siteConfig.location.addressPlaceholder}
               />
             </AddressAutofill>
           </div>
@@ -246,13 +238,6 @@ const AddLandlordPage: React.FC = () => {
           </div>
         )}
 
-        <TurnstileWidget
-          turnstileRef={turnstileRef}
-          onSuccess={(token) => setTurnstileToken(token)}
-          onExpire={() => setTurnstileToken('')}
-          onError={() => setTurnstileToken('')}
-        />
-
         <p className="form-tos">
           By submitting a landlord and/or a review, you agree to our{' '}
           <a href="/terms-and-conditions" rel="noopener noreferrer">Terms and Conditions</a>.
@@ -260,7 +245,7 @@ const AddLandlordPage: React.FC = () => {
 
         <button
           type="submit"
-          disabled={uploading || !turnstileToken}
+          disabled={uploading}
           className="btn btn-primary btn-full btn-lg"
         >
           {uploading ? 'Submitting...' : 'Submit Landlord'}

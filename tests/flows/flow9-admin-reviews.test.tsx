@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { renderWithRoutes } from '../utils/renderWithProviders';
 import {
   createMockApiService,
-  createAdminAuth,
+  ADMIN,
   TEST_ADMIN,
   TEST_REVIEW,
 } from '../utils/createMockServices';
@@ -16,7 +16,6 @@ import {
   getAllRejectButtons,
 } from '../utils/queryHelpers';
 
-vi.mock('../../components/TurnstileWidget');
 
 beforeEach(() => {
   window.alert = vi.fn();
@@ -25,7 +24,7 @@ beforeEach(() => {
 
 const PENDING_REVIEW: Review = {
   ...TEST_REVIEW,
-  id: 20,
+  id: '20',
   verification_status: 'pending',
   comment: 'Pending review comment here.',
 };
@@ -38,7 +37,7 @@ describe('Flow 9: Admin Reviews', () => {
       getPendingReviews: vi.fn().mockResolvedValue([PENDING_REVIEW]),
       updateReviewVerificationStatus: vi.fn().mockResolvedValue(true),
     });
-    const auth = createAdminAuth(TEST_ADMIN);
+    const auth = ADMIN;
 
     const { default: AdminPage } = await import('../../pages/AdminPage');
 
@@ -65,7 +64,7 @@ describe('Flow 9: Admin Reviews', () => {
 
     // api.updateReviewVerificationStatus should be called with 'verified'
     await waitFor(() => {
-      expect(api.updateReviewVerificationStatus).toHaveBeenCalledWith(20, 'verified');
+      expect(api.updateReviewVerificationStatus).toHaveBeenCalledWith('20', 'verified');
     });
   });
 
@@ -76,7 +75,7 @@ describe('Flow 9: Admin Reviews', () => {
       getPendingReviews: vi.fn().mockResolvedValue([PENDING_REVIEW]),
       deleteReview: vi.fn().mockResolvedValue(true),
     });
-    const auth = createAdminAuth(TEST_ADMIN);
+    const auth = ADMIN;
 
     const { default: AdminPage } = await import('../../pages/AdminPage');
 
@@ -103,7 +102,7 @@ describe('Flow 9: Admin Reviews', () => {
 
     // Rejection should use the same soft-delete operation as the home-page delete action.
     await waitFor(() => {
-      expect(api.deleteReview).toHaveBeenCalledWith(20);
+      expect(api.deleteReview).toHaveBeenCalledWith('20');
     });
     expect(api.updateReviewVerificationStatus).not.toHaveBeenCalled();
   });

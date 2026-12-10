@@ -5,15 +5,13 @@ import userEvent from '@testing-library/user-event';
 import { renderWithRoutes } from '../utils/renderWithProviders';
 import {
   createMockApiService,
-  createMockAuthService,
 } from '../utils/createMockServices';
 import type { Landlord } from '../../types';
 import { getSearchField, findNoLandlordsFoundText } from '../utils/queryHelpers';
 
-vi.mock('../../components/TurnstileWidget');
 
 const LANDLORD_A: Landlord = {
-  id: 1,
+  id: '1',
   name: 'Test Landlord',
   addresses: ['123 Test St'],
   city: 'Pittsburgh',
@@ -23,7 +21,7 @@ const LANDLORD_A: Landlord = {
 };
 
 const LANDLORD_B: Landlord = {
-  id: 2,
+  id: '2',
   name: 'Another Owner',
   addresses: ['456 Other Ave'],
   city: 'Pittsburgh',
@@ -45,7 +43,7 @@ describe('Flow 1: Search and Navigation', () => {
       getLandlordById: vi.fn().mockResolvedValue(LANDLORD_A),
       getReviewsByLandlordId: vi.fn().mockResolvedValue([]),
     });
-    const auth = createMockAuthService();
+    const auth = undefined; // logged out
 
     const { default: MainPage } = await import('../../pages/MainPage');
     const { default: LandlordPage } = await import('../../pages/LandlordPage');
@@ -85,7 +83,7 @@ describe('Flow 1: Search and Navigation', () => {
     const api = createMockApiService({
       getLandlords: vi.fn().mockResolvedValue([LANDLORD_A, LANDLORD_B]),
     });
-    const auth = createMockAuthService();
+    const auth = undefined; // logged out
 
     const { default: MainPage } = await import('../../pages/MainPage');
 
@@ -100,5 +98,18 @@ describe('Flow 1: Search and Navigation', () => {
     await user.type(searchInput, 'zzzzz');
 
     await findNoLandlordsFoundText();
+  });
+
+  it('edge: unknown or old-style landlord id in the URL shows "Landlord not found"', async () => {
+    const api = createMockApiService({ getLandlordById: vi.fn().mockResolvedValue(undefined) });
+    const { default: LandlordPage } = await import('../../pages/LandlordPage');
+
+    renderWithRoutes(
+      [{ path: '/landlord/:id', element: <LandlordPage /> }],
+      { api, initialRoute: '/landlord/does-not-exist' }
+    );
+
+    expect(await screen.findByText(/landlord not found/i)).toBeInTheDocument();
+    expect(api.getLandlordById).toHaveBeenCalledWith('does-not-exist');
   });
 });

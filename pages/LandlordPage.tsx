@@ -11,6 +11,7 @@ import { toLetterGrade } from '../utils/grading';
 import { formatLandlordAddress, getDisplayLandlordCity } from '../utils/landlordLocation';
 import { AddressAutofill } from '@mapbox/search-js-react';
 import type { AddressAutofillRetrieveResponse } from '@mapbox/search-js-core';
+import { siteConfig, mapboxOptions } from '../siteConfig';
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN as string;
 
@@ -27,7 +28,7 @@ const LandlordPage: React.FC = () => {
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    const landlordId = Number(id);
+    const landlordId = id ?? '';
     if (landlordId) {
       getLandlord(landlordId).then(data => setLandlord(data || null));
       getReviewsForLandlord(landlordId).then(setReviews);
@@ -143,7 +144,7 @@ const LandlordPage: React.FC = () => {
                     <div className="landlord-address-form">
                       <AddressAutofill
                         accessToken={MAPBOX_TOKEN}
-                        options={{ country: 'US', language: 'en' }}
+                        options={mapboxOptions}
                         onRetrieve={(res: AddressAutofillRetrieveResponse) => {
                           const f = res.features[0];
                           if (!f) return;
@@ -160,7 +161,7 @@ const LandlordPage: React.FC = () => {
                           id="newAddress"
                           value={newAddress}
                           onChange={e => setNewAddress(e.target.value)}
-                          placeholder="e.g., 123 Main St, Pittsburgh, PA"
+                          placeholder={siteConfig.location.addressPlaceholder}
                           className="form-input"
                           autoComplete="street-address"
                           required

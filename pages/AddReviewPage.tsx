@@ -1,14 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import type { Landlord } from '../types';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ReviewForm from '../components/ReviewForm';
-import TurnstileWidget from '../components/TurnstileWidget';
 import { useApiService } from '../context/ServicesContext';
-import { TurnstileInstance } from '@marsidev/react-turnstile';
-import { isStudentEmail } from '../utils/studentVerification';
 
 
 const AddReviewPage: React.FC = () => {
@@ -28,10 +25,8 @@ const AddReviewPage: React.FC = () => {
   const [propertyAddress, setPropertyAddress] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
-  const [turnstileToken, setTurnstileToken] = useState<string>('');
-  const turnstileRef = useRef<TurnstileInstance>(null);
 
-  const landlordId = Number(id);
+  const landlordId = id ?? '';
 
   useEffect(() => {
     if (landlordId) getLandlord(landlordId).then(data => setLandlord(data || null));
@@ -39,13 +34,12 @@ const AddReviewPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!turnstileToken) { alert('Please complete the security verification.'); return; }
+    if (!comment.trim()) { alert('Please add a comment to your review.'); return; }
     setUploading(true);
     try {
-      const createdByStudent = isStudentEmail(user.email);
+      // The server records the author, the student badge and verification status.
       const reviewData = {
         landlord_id: landlordId,
-        user_id: user.id,
         landlord_rating: landlord_rating,
         building_rating: building_rating,
         comment,
@@ -53,8 +47,6 @@ const AddReviewPage: React.FC = () => {
         rent_amount: rentAmount ? parseFloat(rentAmount) : undefined,
         bedrooms: bedrooms ? parseInt(bedrooms, 10) : undefined,
         property_address: propertyAddress || undefined,
-        verification_status: 'pending' as const,
-        created_by_student: createdByStudent,
         tags,
       };
       await addReview(reviewData);
@@ -63,8 +55,6 @@ const AddReviewPage: React.FC = () => {
     } catch (err) {
       console.error('Failed to submit review:', err);
       alert(`Failed to submit review: ${err?.message || 'Unknown error'}`);
-      turnstileRef.current?.reset();
-      setTurnstileToken('');
     } finally {
       setUploading(false);
     }
@@ -89,13 +79,6 @@ const AddReviewPage: React.FC = () => {
           tags={tags} setTags={setTags}
         />
 
-        <TurnstileWidget
-          turnstileRef={turnstileRef}
-          onSuccess={(token) => setTurnstileToken(token)}
-          onExpire={() => setTurnstileToken('')}
-          onError={() => setTurnstileToken('')}
-        />
-
         <p className="form-tos">
           By submitting your review, you agree to our{' '}
           <a href="/terms-and-conditions">Terms and Conditions.</a>
@@ -103,7 +86,7 @@ const AddReviewPage: React.FC = () => {
 
         <button
           type="submit"
-          disabled={uploading || !turnstileToken}
+          disabled={uploading}
           className="btn btn-success btn-full btn-lg"
         >
           Submit Review

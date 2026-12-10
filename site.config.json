@@ -1,0 +1,77 @@
+{
+  "site": {
+    "name": "Rate Your Landlord",
+    "campusName": "Your University",
+    "tagline": "How would your landlord act if everyone was watching?",
+    "description": "Read and write reviews of local landlords, written by tenants for tenants."
+  },
+  "location": {
+    "city": "Your City",
+    "state": "ST",
+    "country": "US",
+    "addressPlaceholder": "e.g., 123 Main St, Your City, ST",
+    "mapboxBbox": null
+  },
+  "students": {
+    "emailDomains": ["example.edu"]
+  },
+  "contact": {
+    "email": "hello@example.org"
+  },
+  "theme": {
+    "primary": ["#F7EBFF", "#E5D4FF", "#9470FF", "#5933BF", "#29008A"],
+    "secondary": ["#D4FCD4", "#8FFFBA", "#00FF82", "#00BD66", "#00302E"],
+    "highlight": ["#FFFFB2", "#F2FF78", "#D4FC00", "#99C200", "#528200"]
+  },
+  "logo": {
+    "headerInitials": "RYL",
+    "headerSubtitle": "More Perfect University",
+    "homepageLineOne": "RATE YOUR",
+    "homepageLineTwo": "LANDLORD",
+    "pennantLabel": "MPUNIVERSITY",
+    "colors": {
+      "headerText": "#FFFFFF",
+      "headerPennant": "#50438F",
+      "homepageText": "#101222",
+      "homepagePennant": "#101222",
+      "pennantStripe": "#C6B4DB",
+      "pennantText": "#C6B4DB"
+    }
+  },
+  "about": {
+    "mission": "We help tenants share honest information about local landlords, so nobody has to sign a lease blind."
+  },
+  "resources": [
+    {
+      "category": "Tenant Rights and Awareness",
+      "links": [
+        { "title": "HUD: Tenant Rights", "url": "https://www.hud.gov/topics/rental_assistance/tenantrights", "description": "Federal overview of tenant rights. Replace with your state's tenant guide." }
+      ]
+    },
+    {
+      "category": "Legal Aid",
+      "links": [
+        { "title": "Find Legal Aid (LSC)", "url": "https://www.lsc.gov/about-lsc/what-legal-aid/get-legal-help", "description": "Find a free legal aid office near you. Replace with your local legal clinic." }
+      ]
+    },
+    {
+      "category": "Hotlines",
+      "links": [
+        { "title": "211", "url": "https://www.211.org/", "description": "Local help with housing, utilities and emergencies." }
+      ]
+    }
+  ],
+  "legal": {
+    "organizationName": "Your Organization",
+    "abbreviation": "YO",
+    "websiteUrl": "https://example.org",
+    "mailingAddress": "Your mailing address",
+    "governingLaw": "the laws of your state",
+    "courtVenue": "the courts of your county",
+    "lastUpdated": "2026-11-22"
+  },
+  "limits": {
+    "reviewsPerDay": 5,
+    "landlordsPerDay": 3
+  }
+}

@@ -1,8 +1,8 @@
-
 export interface Review {
-  id: number;
-  landlord_id: number;
-  user_id?: string; // Changed to UUID string from Supabase Auth
+  id: string;
+  landlord_id: string;
+  /** True when the signed-in viewer wrote this review. Authors are never revealed. */
+  is_mine?: boolean;
   landlord_rating: number;
   building_rating: number;
   comment: string;
@@ -11,7 +11,7 @@ export interface Review {
   bedrooms?: number;
   property_address?: string;
   verification_status: 'unverified' | 'pending' | 'verified';
-  created_by_student: boolean; // True if user email ends with pitt.edu or cmu.edu
+  created_by_student: boolean; // Set by the server for verified emails on a configured student domain
   tags?: string[];
   is_deleted: boolean;
   created_at: string;
@@ -19,17 +19,16 @@ export interface Review {
 }
 
 export interface Landlord {
-  id: number;
+  id: string;
   name: string;
-  addresses?: string[]; // Changed to array to match database
+  addresses?: string[];
   city: string;
-  status?: 'pending' | 'approved' | 'rejected'; // Added to match database
-  is_deleted: boolean; // Changed to snake_case to match database
-  created_at?: string; // Added to match database
+  status?: 'pending' | 'approved' | 'rejected';
+  is_deleted: boolean;
+  created_at?: string;
 }
 
 export interface User {
-  id: string; // UUID from Supabase Auth
+  id: string;
   email: string;
 }
-

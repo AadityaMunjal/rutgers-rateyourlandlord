@@ -7,6 +7,7 @@
 @import "./alegreya-webfont/style.css";
 
 :root {
+  /* --primary-*, --secondary-*, --highlight-* come from site.config.json (vite/siteConfigPlugin.ts) */
   --blue-100: #D9F2FF;
   --blue-200: #A3CFFC;
   --blue-300: #2E57FA;
@@ -17,26 +18,11 @@
   --neutral-300: #5C616B;
   --neutral-400: #242945;
   --neutral-500: #000826;
-  --secondary-100: #D4FCD4;
-  --secondary-200: #8FFFBA;
-  --secondary-300: #00FF82;
-  --secondary-400: #00BD66;
-  --secondary-500: #00302E;
   --red-100: #FFDBE0;
   --red-200: #FA8FA3;
   --red-300: #F21242;
   --red-400: #B81238;
   --red-500: #631429;
-  --highlight-100: #FFFFB2;
-  --highlight-200: #F2FF78;
-  --highlight-300: #D4FC00;
-  --highlight-400: #99C200;
-  --highlight-500: #528200;
-  --primary-100: #F7EBFF;
-  --primary-200: #E5D4FF;
-  --primary-300: #9470FF;
-  --primary-400: #5933BF;
-  --primary-500: #29008A;
   --shadow-sm: 0 1px 2px 0 rgb(from var(--neutral-500) r g b / 0.05);
   --shadow: 0 1px 3px 0 rgb(from var(--neutral-500) r g b / 0.1), 0 1px 2px -1px rgb(from var(--neutral-500) r g b / 0.1);
   --shadow-md: 0 4px 6px -1px rgb(from var(--neutral-500) r g b / 0.1), 0 2px 4px -2px rgb(from var(--neutral-500) r g b / 0.1);
