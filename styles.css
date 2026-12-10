@@ -7,7 +7,8 @@
 @import "./alegreya-webfont/style.css";
 
 :root {
-  /* --primary-*, --secondary-*, --highlight-* come from site.config.json (vite/siteConfigPlugin.ts) */
+  /* --primary-*, --secondary-*, --highlight-* come from site.config.json (vite/siteConfigPlugin.ts).
+     --neutral-* below are defaults; theme.neutral in site.config.json overrides them. */
   --blue-100: #D9F2FF;
   --blue-200: #A3CFFC;
   --blue-300: #2E57FA;

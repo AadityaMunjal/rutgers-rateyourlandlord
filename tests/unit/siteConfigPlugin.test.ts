@@ -19,6 +19,14 @@ describe('siteConfigPlugin.transformHtml', () => {
     expect(out).toContain(`--highlight-500:${siteConfig.theme.highlight[4]}`);
   });
 
+  it('injects optional neutral colors only when configured', () => {
+    const c = structuredClone(siteConfig);
+    c.theme.neutral = ['#FFFFFF', '#EEEEEE', '#777777', '#333333', '#000000'];
+    expect(transformHtml(html, c)).toContain('--neutral-500:#000000');
+    delete c.theme.neutral;
+    expect(transformHtml(html, c)).not.toContain('--neutral-');
+  });
+
   it('escapes HTML in config text', () => {
     const c = structuredClone(siteConfig);
     c.site.name = 'A <b> & "B"';

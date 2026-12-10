@@ -14,13 +14,14 @@ function escapeHtml(value: string): string {
 /** Write the page title, description and theme colors from site.config.json into index.html. */
 export function transformHtml(html: string, config: SiteConfig): string {
   const steps = ['100', '200', '300', '400', '500'];
-  const vars = (['primary', 'secondary', 'highlight'] as const)
-    .flatMap(scale => config.theme[scale].map((color, i) => `--${scale}-${steps[i]}:${color}`))
+  const vars = (['primary', 'secondary', 'highlight', 'neutral'] as const)
+    .flatMap(scale => (config.theme[scale] ?? []).map((color, i) => `--${scale}-${steps[i]}:${color}`))
     .join(';');
   const head = [
     `<title>${escapeHtml(config.site.name)} – ${escapeHtml(config.site.campusName)}</title>`,
     `<meta name="description" content="${escapeHtml(config.site.description)}">`,
-    `<style>:root{${vars}}</style>`,
+    // :root:root outranks the neutral defaults in styles.css, which load after this tag.
+    `<style>:root:root{${vars}}</style>`,
   ].join('\n    ');
   return html.replace(/<title>[\s\S]*?<\/title>\s*/i, '').replace('</head>', `    ${head}\n  </head>`);
 }

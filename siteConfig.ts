@@ -24,7 +24,7 @@ export interface SiteConfig {
   };
   students: { emailDomains: string[] };
   contact: { email: string };
-  theme: { primary: ColorScale; secondary: ColorScale; highlight: ColorScale };
+  theme: { primary: ColorScale; secondary: ColorScale; highlight: ColorScale; neutral?: ColorScale };
   logo: {
     headerInitials: string;
     headerSubtitle: string;
@@ -117,8 +117,9 @@ export function validateSiteConfig(input: unknown): SiteConfig {
     }
   });
 
-  for (const scale of ['primary', 'secondary', 'highlight']) {
+  for (const scale of ['primary', 'secondary', 'highlight', 'neutral']) {
     const path = `theme.${scale}`;
+    if (scale === 'neutral' && get(input, path) === undefined) continue; // optional: styles.css has defaults
     const colors = list(input, path);
     if (colors.length !== 5) fail(path, 'must list exactly 5 colors, lightest to darkest');
     colors.forEach((c, i) => hex(c, `${path}[${i}]`));
