@@ -28,18 +28,18 @@
   },
   "theme": {
     "primary": [
-      "#FFF0F3",
-      "#F9D2DA",
+      "#FCF7F8",
+      "#F5DDE2",
       "#E8577A",
       "#E0234F",
       "#CC0033"
     ],
     "secondary": [
-      "#F4F5F6",
-      "#DDE1E4",
-      "#9AA3AA",
-      "#5F6A72",
-      "#2B3035"
+      "#E8F6EE",
+      "#B9E5CC",
+      "#3DBE7A",
+      "#1E8E55",
+      "#0B4D2C"
     ],
     "highlight": [
       "#FFF7E0",
@@ -47,6 +47,13 @@
       "#FFCC33",
       "#D9A400",
       "#8A6800"
+    ],
+    "neutral": [
+      "#FFFFFF",
+      "#EEEEEE",
+      "#5F6A72",
+      "#333333",
+      "#000000"
     ]
   },
   "logo": {
@@ -57,7 +64,7 @@
     "pennantLabel": "NEW BRUNSWICK",
     "colors": {
       "headerText": "#FFFFFF",
-      "headerPennant": "#8A0022",
+      "headerPennant": "#CC0033",
       "homepageText": "#101222",
       "homepagePennant": "#CC0033",
       "pennantStripe": "#FFFFFF",
