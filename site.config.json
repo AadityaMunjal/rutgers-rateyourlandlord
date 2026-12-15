@@ -21,7 +21,8 @@
     "emailDomains": [
       "rutgers.edu",
       "scarletmail.rutgers.edu"
-    ]
+    ],
+    "badgeLabel": "Verified Rutgers Student"
   },
   "contact": {
     "email": "am4015@scarletmail.rutgers.edu"
@@ -72,7 +73,8 @@
     }
   },
   "about": {
-    "mission": "We help New Brunswick tenants share honest information about local landlords, so nobody has to sign a lease blind. Run by Rutgers students; not affiliated with or endorsed by Rutgers University."
+    "mission": "We help New Brunswick tenants share honest information about local landlords, so nobody has to sign a lease blind. Run by Rutgers students; not affiliated with or endorsed by Rutgers University.",
+    "email": "brianyumi11@gmail.com"
   },
   "resources": [
     {

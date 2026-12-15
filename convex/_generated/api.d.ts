@@ -9,7 +9,6 @@
  */
 
 import type * as admin from "../admin.js";
-import type * as auth_config from "../auth.config.js";
 import type * as landlords from "../landlords.js";
 import type * as lib_access from "../lib/access.js";
 import type * as lib_publicShape from "../lib/publicShape.js";
@@ -25,7 +24,6 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
-  "auth.config": typeof auth_config;
   landlords: typeof landlords;
   "lib/access": typeof lib_access;
   "lib/publicShape": typeof lib_publicShape;
@@ -34,10 +32,27 @@ declare const fullApi: ApiFromModules<{
   users: typeof users;
 }>;
 
+/**
+ * A utility for referencing Convex functions in your app's public API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = api.myModule.myFunction;
+ * ```
+ */
 export declare const api: FilterApi<
   typeof fullApi,
   FunctionReference<any, "public">
 >;
+
+/**
+ * A utility for referencing Convex functions in your app's internal API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = internal.myModule.myFunction;
+ * ```
+ */
 export declare const internal: FilterApi<
   typeof fullApi,
   FunctionReference<any, "internal">

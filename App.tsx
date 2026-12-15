@@ -17,6 +17,7 @@ import AddReviewPage from './pages/AddReviewPage';
 import EditReviewPage from './pages/EditReviewPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import SsoCallbackPage from './pages/SsoCallbackPage';
 import AuthUnavailablePage from './pages/AuthUnavailablePage';
 import AdminPage from './pages/AdminPage';
 import ResourcesPage from './pages/ResourcesPage';
@@ -44,6 +45,7 @@ function AppContent({ authMode }: { authMode: AuthMode }) {
           <Route path="/add-landlord" element={<RequireAuth><AddLandlordPage /></RequireAuth>} />
           <Route path="/login/*" element={isDemo ? <AuthUnavailablePage /> : <LoginPage />} />
           <Route path="/register/*" element={isDemo ? <AuthUnavailablePage /> : <RegisterPage />} />
+          <Route path="/sso-callback" element={isDemo ? <AuthUnavailablePage /> : <SsoCallbackPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/terms-and-conditions" element={<TermsAndConditionsPage />} />
           <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />

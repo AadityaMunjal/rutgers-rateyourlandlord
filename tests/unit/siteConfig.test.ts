@@ -33,6 +33,22 @@ describe('validateSiteConfig', () => {
     expect(() => validateSiteConfig(c)).toThrow(/students\.emailDomains\[0\]/);
   });
 
+  it('allows students.badgeLabel to be left out, but not blank', () => {
+    const c = fixture();
+    delete c.students.badgeLabel;
+    expect(() => validateSiteConfig(c)).not.toThrow();
+    c.students.badgeLabel = '  ';
+    expect(() => validateSiteConfig(c)).toThrow(/students\.badgeLabel/);
+  });
+
+  it('allows about.email to be left out, but not a non-email', () => {
+    const c = fixture();
+    delete c.about.email;
+    expect(() => validateSiteConfig(c)).not.toThrow();
+    c.about.email = 'nope';
+    expect(() => validateSiteConfig(c)).toThrow(/about\.email/);
+  });
+
   it('rejects a resource link without https://', () => {
     const c = fixture();
     c.resources[0].links[0].url = 'resource.com';

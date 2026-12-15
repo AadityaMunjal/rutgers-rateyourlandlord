@@ -60,7 +60,7 @@ const MainPage: React.FC = () => {
   }, [searchTerm, landlords, reviewsByLandlord]);
 
   const handleAddLandlordClick = () => {
-    navigate(user ? '/add-landlord' : '/login');
+    navigate(user ? '/add-landlord' : '/login', user ? undefined : { state: { from: '/add-landlord' } });
   };
 
   const handleDeleteLandlord = async (landlord: Landlord) => {

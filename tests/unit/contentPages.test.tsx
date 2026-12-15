@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { siteConfig } from '../../siteConfig';
+import { aboutEmail, siteConfig } from '../../siteConfig';
 import AboutPage from '../../pages/AboutPage';
 import ContactPage from '../../pages/ContactPage';
 import ResourcesPage from '../../pages/ResourcesPage';
@@ -15,10 +15,11 @@ const inRouter = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRo
 const mailto = `mailto:${siteConfig.contact.email}`;
 
 describe('content pages read from site.config.json', () => {
-  it('About shows the mission and a contact link', () => {
+  it('About shows the mission and its email (about.email, else contact.email)', () => {
     const { container } = inRouter(<AboutPage />);
     expect(screen.getByText(siteConfig.about.mission)).toBeInTheDocument();
-    expect(container.querySelector(`a[href="${mailto}"]`)).not.toBeNull();
+    expect(aboutEmail).toBe(siteConfig.about.email ?? siteConfig.contact.email);
+    expect(container.querySelector(`a[href="mailto:${aboutEmail}"]`)).not.toBeNull();
   });
 
   it('Contact links to the configured email', () => {

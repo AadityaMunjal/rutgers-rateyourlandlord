@@ -22,7 +22,8 @@ export interface SiteConfig {
     addressPlaceholder: string;
     mapboxBbox: [number, number, number, number] | null;
   };
-  students: { emailDomains: string[] };
+  /** badgeLabel is optional; reviews by verified students show it (default "Verified Student"). */
+  students: { emailDomains: string[]; badgeLabel?: string };
   contact: { email: string };
   theme: { primary: ColorScale; secondary: ColorScale; highlight: ColorScale; neutral?: ColorScale };
   logo: {
@@ -40,7 +41,8 @@ export interface SiteConfig {
       pennantText: string;
     };
   };
-  about: { mission: string };
+  /** email is optional: the address shown on the About page (defaults to contact.email). */
+  about: { mission: string; email?: string };
   resources: { category: string; links: ResourceLink[] }[];
   legal: {
     organizationName: string;
@@ -103,6 +105,10 @@ export function validateSiteConfig(input: unknown): SiteConfig {
   ]) text(input, p);
 
   if (!text(input, 'contact.email').includes('@')) fail('contact.email', 'must be an email address');
+  const aboutEmail = get(input, 'about.email');
+  if (aboutEmail !== undefined && (typeof aboutEmail !== 'string' || !aboutEmail.includes('@'))) {
+    fail('about.email', 'must be an email address, or left out');
+  }
   httpsUrl(get(input, 'legal.websiteUrl'), 'legal.websiteUrl');
 
   const bbox = get(input, 'location.mapboxBbox');
@@ -116,6 +122,10 @@ export function validateSiteConfig(input: unknown): SiteConfig {
       fail(`students.emailDomains[${i}]`, 'must be a domain like "rutgers.edu" (no @)');
     }
   });
+  const badgeLabel = get(input, 'students.badgeLabel');
+  if (badgeLabel !== undefined && (typeof badgeLabel !== 'string' || badgeLabel.trim() === '')) {
+    fail('students.badgeLabel', 'must be non-empty text, or left out');
+  }
 
   for (const scale of ['primary', 'secondary', 'highlight', 'neutral']) {
     const path = `theme.${scale}`;
@@ -151,6 +161,12 @@ export function validateSiteConfig(input: unknown): SiteConfig {
 }
 
 export const siteConfig: SiteConfig = validateSiteConfig(raw);
+
+/** Label on reviews written by someone with a verified email on a students.emailDomains domain. */
+/** The email shown on the About page. */
+export const aboutEmail = siteConfig.about.email ?? siteConfig.contact.email;
+
+export const studentBadgeLabel = siteConfig.students.badgeLabel ?? 'Verified Student';
 
 /** Options for Mapbox address suggestions, limited to the configured country (and area, if set). */
 export const mapboxOptions = {

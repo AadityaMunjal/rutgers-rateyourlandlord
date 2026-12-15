@@ -101,7 +101,7 @@ const AddLandlordPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) { navigate('/login'); return; }
+    if (!user) { navigate('/login', { state: { from: '/add-landlord' } }); return; }
     if (!name) { alert('Please fill in landlord name.'); return; }
 
     // Check for exact match before submitting
