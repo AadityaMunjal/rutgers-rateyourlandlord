@@ -26,7 +26,7 @@ const PENDING_LANDLORD: Landlord = {
 };
 
 describe('Flow 8: Admin Landlords', () => {
-  it('base: admin user; pending landlord shown; click Approve → window.confirm → api.updateLandlordStatus(1, "approved") called', async () => {
+  it('base: admin user; pending landlord shown; click Approve → api.updateLandlordStatus(1, "approved") called with no confirm popup', async () => {
     const user = userEvent.setup();
     const api = createMockApiService({
       getPendingLandlords: vi.fn().mockResolvedValue([PENDING_LANDLORD]),
@@ -43,13 +43,13 @@ describe('Flow 8: Admin Landlords', () => {
     );
 
     // Wait for admin page to render with pending landlord
-    await screen.findByText('Test Landlord');
+    await screen.findAllByText('Test Landlord');
 
     // Click Approve
     await user.click(getApproveButton());
 
-    // window.confirm should have been called
-    expect(window.confirm).toHaveBeenCalled();
+    // Decisions are undoable, so there is no confirm popup.
+    expect(window.confirm).not.toHaveBeenCalled();
 
     // api.updateLandlordStatus should have been called
     await waitFor(() => {
@@ -79,6 +79,6 @@ describe('Flow 8: Admin Landlords', () => {
     await findHomeHeading();
 
     // Admin portal should NOT be visible
-    expect(screen.queryByText(/admin portal/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /moderation/i })).not.toBeInTheDocument();
   });
 });

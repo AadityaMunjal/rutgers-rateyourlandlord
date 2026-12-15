@@ -50,9 +50,12 @@ const Header: React.FC = () => {
           {user ? (
             <>
               {isAdmin && (
-                <Link to="/admin" className="header-admin-badge">
-                  <span className="admin-dot"></span>
-                  Admin Portal
+                <Link
+                  to="/admin"
+                  className={`header-admin-badge${location.pathname.startsWith('/admin') ? ' header-admin-badge--active' : ''}`}
+                  aria-current={location.pathname.startsWith('/admin') ? 'page' : undefined}
+                >
+                  Admin
                 </Link>
               )}
               <div className="header-user-info">
@@ -116,7 +119,6 @@ const Header: React.FC = () => {
               <div className="mobile-menu__user-email">{user.email}</div>
               {isAdmin && (
                 <Link to="/admin" onClick={() => setMenuOpen(false)} className="mobile-menu__admin-link">
-                  <span className="admin-dot"></span>
                   Admin Portal
                 </Link>
               )}
