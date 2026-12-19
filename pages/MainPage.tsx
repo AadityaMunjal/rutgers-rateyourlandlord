@@ -1,63 +1,28 @@
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
-import { useServices } from '../context/ServicesContext';
 import LandlordCard from '../components/LandlordCard';
-import type { Landlord, Review } from '../types';
+import type { Landlord } from '../types';
 import BrandLogo from '../components/BrandLogo';
 import { siteConfig } from '../siteConfig';
 
 const MainPage: React.FC = () => {
   const { landlords, loading, deleteLandlord } = useData();
   const { user, isAdmin } = useAuth();
-  const { api } = useServices();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
-  const [ratings, setRatings] = useState<{ [landlordId: number]: number | null }>({});
-  const [reviewsByLandlord, setReviewsByLandlord] = useState<{ [landlordId: number]: Review[] }>({});
   const [deletingLandlordId, setDeletingLandlordId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (landlords.length === 0) return;
-    let cancelled = false;
-    const fetchData = async () => {
-      const entries = await Promise.all(
-        landlords.map(async (landlord) => {
-          try {
-            const reviews = await api.getReviewsByLandlordId(landlord.id);
-            const active = reviews.filter((r) => !r.is_deleted);
-            const avg = active.length > 0
-              ? active.reduce((sum, r) => sum + r.landlord_rating, 0) / active.length
-              : null;
-            return { id: landlord.id, avg, active };
-          } catch {
-            return { id: landlord.id, avg: null, active: [] };
-          }
-        })
-      );
-      if (!cancelled) {
-        setRatings(Object.fromEntries(entries.map(({ id, avg }) => [id, avg])));
-        setReviewsByLandlord(Object.fromEntries(entries.map(({ id, active }) => [id, active])));
-      }
-
-    };
-    fetchData();
-    return () => { cancelled = true; };
-  }, [landlords, api]);
 
   const filteredLandlords = useMemo(() => {
     if (!searchTerm.trim()) return landlords;
     const term = searchTerm.toLowerCase();
     return landlords.filter(landlord => {
       if (landlord.name.toLowerCase().includes(term)) return true;
-      if (landlord.addresses?.some(a => a.toLowerCase().includes(term))) return true;
-      const reviews = reviewsByLandlord[landlord.id] ?? [];
-      if (reviews.some(r => r.comment?.toLowerCase().includes(term))) return true;
-      return false;
+      return !!landlord.addresses?.some(a => a.toLowerCase().includes(term));
     });
-  }, [searchTerm, landlords, reviewsByLandlord]);
+  }, [searchTerm, landlords]);
 
   const handleAddLandlordClick = () => {
     navigate(user ? '/add-landlord' : '/login', user ? undefined : { state: { from: '/add-landlord' } });
@@ -129,20 +94,10 @@ const MainPage: React.FC = () => {
                   landlord={landlord}
                   onDelete={isAdmin ? () => handleDeleteLandlord(landlord) : undefined}
                   deleting={deletingLandlordId === landlord.id}
-                  averageRating={ratings[landlord.id] ?? null}
-                  reviewCount={(reviewsByLandlord[landlord.id] ?? []).length}
-                  wouldRentAgainPct={
-                    (reviewsByLandlord[landlord.id] ?? []).length > 0
-                      ? ((reviewsByLandlord[landlord.id] ?? []).filter(r => r.would_rent_again).length /
-                          (reviewsByLandlord[landlord.id] ?? []).length) * 100
-                      : null
-                  }
-                  avgMaintenance={
-                    (reviewsByLandlord[landlord.id] ?? []).length > 0
-                      ? (reviewsByLandlord[landlord.id] ?? []).reduce((sum, r) => sum + (Number(r.building_rating) || 0), 0) /
-                          (reviewsByLandlord[landlord.id] ?? []).length
-                      : null
-                  }
+                  averageRating={landlord.stats?.avg_landlord_rating ?? null}
+                  reviewCount={landlord.stats?.review_count ?? 0}
+                  wouldRentAgainPct={landlord.stats?.would_rent_again_pct ?? null}
+                  avgMaintenance={landlord.stats?.avg_building_rating ?? null}
                 />
               ))
             ) : (

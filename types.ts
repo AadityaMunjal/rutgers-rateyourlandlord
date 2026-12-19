@@ -1,3 +1,5 @@
+import type { LandlordStats } from './utils/landlordStats';
+
 export interface Review {
   id: string;
   landlord_id: string;
@@ -26,6 +28,8 @@ export interface Landlord {
   status?: 'pending' | 'approved' | 'rejected';
   is_deleted: boolean;
   created_at?: string;
+  /** Card numbers from the server; missing only for landlords the server has not sent them for. */
+  stats?: LandlordStats;
 }
 
 export interface User {

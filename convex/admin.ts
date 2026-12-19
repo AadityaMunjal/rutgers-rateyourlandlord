@@ -4,6 +4,7 @@ import type { MutationCtx } from './_generated/server';
 import { requireAdmin } from './lib/access';
 import { publicLandlord, publicReview } from './lib/publicShape';
 import { landlordStatus, verificationStatus } from './schema';
+import { refreshLandlordStats } from './lib/landlordStats';
 
 async function reviewIdOrThrow(ctx: MutationCtx, id: string) {
   const reviewId = ctx.db.normalizeId('reviews', id);
@@ -21,7 +22,9 @@ export const restoreReview = mutation({
   args: { id: v.string() },
   handler: async (ctx, { id }) => {
     await requireAdmin(ctx);
-    await ctx.db.patch(await reviewIdOrThrow(ctx, id), { is_deleted: false, updated_at: Date.now() });
+    const reviewId = await reviewIdOrThrow(ctx, id);
+    await ctx.db.patch(reviewId, { is_deleted: false, updated_at: Date.now() });
+    await refreshLandlordStats(ctx, (await ctx.db.get(reviewId))!.landlord_id);
   },
 });
 

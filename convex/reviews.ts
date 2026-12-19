@@ -6,6 +6,7 @@ import type { UserIdentity } from 'convex/server';
 import { assertRateLimit, isAdminIdentity, isVerifiedStudent, requireIdentity } from './lib/access';
 import { checkReviewFields, reviewInput, reviewPatch } from './lib/reviewFields';
 import { publicReview } from './lib/publicShape';
+import { refreshLandlordStats } from './lib/landlordStats';
 import { siteConfig } from '../siteConfig';
 
 type ReviewInput = {
@@ -28,7 +29,7 @@ export async function insertReview(
 ): Promise<Id<'reviews'>> {
   checkReviewFields(input);
   await assertRateLimit(ctx, 'reviews', identity.subject, siteConfig.limits.reviewsPerDay);
-  return ctx.db.insert('reviews', {
+  const id = await ctx.db.insert('reviews', {
     ...input,
     landlord_id,
     user_id: identity.subject,
@@ -38,6 +39,8 @@ export async function insertReview(
     is_deleted: false,
     updated_at: Date.now(),
   });
+  await refreshLandlordStats(ctx, landlord_id);
+  return id;
 }
 
 export const create = mutation({
@@ -116,6 +119,7 @@ export const update = mutation({
     // A "Verified" badge vouches for the text admins checked; edits go back to the queue.
     const reverify = current.verification_status === 'verified' && Object.keys(patch).length > 0;
     await ctx.db.patch(reviewId, { ...cleaned, ...(reverify ? { verification_status: 'pending' as const } : {}), updated_at: Date.now() });
+    await refreshLandlordStats(ctx, current.landlord_id);
   },
 });
 
@@ -124,5 +128,6 @@ export const remove = mutation({
   handler: async (ctx, { id }) => {
     const reviewId = await loadOwnedOrAdmin(ctx, id, true);
     await ctx.db.patch(reviewId, { is_deleted: true, updated_at: Date.now() });
+    await refreshLandlordStats(ctx, (await ctx.db.get(reviewId))!.landlord_id);
   },
 });

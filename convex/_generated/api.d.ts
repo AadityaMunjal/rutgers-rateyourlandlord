@@ -11,6 +11,7 @@
 import type * as admin from "../admin.js";
 import type * as landlords from "../landlords.js";
 import type * as lib_access from "../lib/access.js";
+import type * as lib_landlordStats from "../lib/landlordStats.js";
 import type * as lib_publicShape from "../lib/publicShape.js";
 import type * as lib_reviewFields from "../lib/reviewFields.js";
 import type * as reviews from "../reviews.js";
@@ -26,6 +27,7 @@ declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   landlords: typeof landlords;
   "lib/access": typeof lib_access;
+  "lib/landlordStats": typeof lib_landlordStats;
   "lib/publicShape": typeof lib_publicShape;
   "lib/reviewFields": typeof lib_reviewFields;
   reviews: typeof reviews;

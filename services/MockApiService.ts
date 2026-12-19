@@ -1,4 +1,5 @@
 import type { AdminStats, IApiService, NewReview, ReviewUpdate } from './interfaces';
+import { computeLandlordStats } from '../utils/landlordStats';
 import type { Landlord, Review } from '../types';
 import { siteConfig } from '../siteConfig';
 
@@ -206,14 +207,21 @@ let nextId = 1000;
 
 const allReviews = () => Object.values(MOCK_REVIEWS).flat();
 
+/** Same card numbers the real server sends with each landlord. */
+const withStats = (landlord: Landlord): Landlord => ({
+  ...landlord,
+  stats: computeLandlordStats((MOCK_REVIEWS[landlord.id] ?? []).filter(r => !r.is_deleted)),
+});
+
 /** In-memory demo data. Nothing is saved; sign-in isn't available in demo mode. */
 export class MockApiService implements IApiService {
   async getLandlords(): Promise<Landlord[]> {
-    return MOCK_LANDLORDS.filter(landlord => !landlord.is_deleted);
+    return MOCK_LANDLORDS.filter(landlord => !landlord.is_deleted).map(withStats);
   }
 
   async getLandlordById(id: string): Promise<Landlord | undefined> {
-    return MOCK_LANDLORDS.find(l => l.id === id && !l.is_deleted);
+    const landlord = MOCK_LANDLORDS.find(l => l.id === id && !l.is_deleted);
+    return landlord && withStats(landlord);
   }
 
   async deleteLandlord(landlordId: string): Promise<boolean> {

@@ -12,6 +12,16 @@ export default defineSchema({
     status: landlordStatus,
     is_deleted: v.boolean(),
     created_by: v.optional(v.string()),
+    // Card numbers kept up to date by convex/lib/landlordStats.ts. Missing on landlords
+    // saved before they existed, until `npx convex run landlords:backfillStats` runs.
+    stats: v.optional(
+      v.object({
+        review_count: v.number(),
+        avg_landlord_rating: v.union(v.number(), v.null()),
+        avg_building_rating: v.union(v.number(), v.null()),
+        would_rent_again_pct: v.union(v.number(), v.null()),
+      })
+    ),
   })
     .index('by_status', ['status', 'is_deleted'])
     .index('by_creator', ['created_by']),
